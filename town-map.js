@@ -3,7 +3,7 @@
  * COZY APARTMENT — 2.5D TOWN DECORATION & 4 FACILITIES MODULE (town-map.js)
  * ============================================================================
  * Module độc lập mở rộng cho building.js (Bản Đồ Thị Trấn 2.5D Isometric):
- *  1. Chế độ "Trang trí phố" (giống thanh chọn dưới đáy Happy Citizens):
+ *  1. Chế độ "Trang trí phố" (giống thanh chọn dưới đáy trong Happy Citizens):
  *     Đổi ngay loại cây dọc vỉa hè: Cây thông xanh, Cây hoa anh đào hồng,
  *     Cây kem pastel, Bụi hoa nhỏ — tự động lưu vào localStorage.
  *  2. 4 Khu Tiện Ích 2.5D quanh ngã tư đường phố (tự mở khóa & sáng đèn theo cấp):
@@ -11,7 +11,7 @@
  *     - Tiệm Giặt Sấy Tự Động (Lv.2)
  *     - Khu Ăn Uống & Cà Phê (Lv.3)
  *     - Phòng Tập Gym & Yoga (Lv.5)
- *     Click vào tiện ích để mở thẻ nâng cấp (Lv.1 -> Lv.3) bằng Xu + 1 từ vựng đến hạn
+ *     Click vào tiện ích mở thẻ nâng cấp (Lv.1 -> Lv.3) bằng Xu + 1 từ vựng đến hạn
  *     trong srs.js, cộng % tăng giá thuê cho toàn bộ nhà trọ.
  *
  * Bảo toàn 100% các file & khóa localStorage cũ. Lưu riêng tại: cozy_apt_town_map_v1
@@ -74,7 +74,7 @@
       },
     ],
 
-    // Danh sách tọa độ trồng cây dọc vỉa hè & viền công viên (tránh toàn bộ nhà, đèn, ghế đá, ngã tư & 4 tiện ích)
+    // 28 tọa độ trồng cây dọc vỉa hè & viền công viên (tránh toàn bộ nhà, đèn, ghế đá, ngã tư & 4 tiện ích)
     sidewalkTreeSpots: [
       // Dọc vỉa hè phía Bắc đại lộ trung tâm (gy = 6.08)
       { gx: 1.25, gy: 6.08, size: 0.94, tone: 0 },
@@ -149,7 +149,7 @@
         heartBonus: [0, 6, 12],
         passiveCoinsPerMin: [2, 6, 10],
         desc: 'Hệ thống máy giặt sấy cửa trước êm ái, quần áo thơm mùi nắng sớm 24/7.',
-        levelNotes: ['2 máy giặt lồng xoay tự động', 'Thêm máy sấy & đèn bảng hiệu', 'Tiệm giặt ủi cao cấp thơm dịu'],
+        levelNotes: ['Máy giặt lồng xoay tự động', 'Thêm máy sấy & đèn bảng hiệu', 'Tiệm giặt ủi cao cấp thơm dịu'],
       },
       {
         id: 'cafe',
@@ -168,7 +168,7 @@
         heartBonus: [0, 7, 14],
         passiveCoinsPerMin: [3, 7, 13],
         desc: 'Mái hiên sọc pastel, bánh croissant nóng hổi và góc bàn cà phê ngoài trời siêu chill.',
-        levelNotes: ['Quán nhỏ có mái hiên & 1 bàn sân', 'Mở rộng hiên bánh & đèn dây ấm', 'Tiệm cà phê sân vườn nổi tiếng phố trọ'],
+        levelNotes: ['Quán nhỏ có mái hiên & bàn sân', 'Mở rộng hiên bánh & đèn dây ấm', 'Tiệm cà phê sân vườn nổi tiếng phố trọ'],
       },
       {
         id: 'gym',
@@ -263,8 +263,12 @@
   }
 
   function syncRentBoostToSystems() {
-    // 1. Nối % tăng giá thuê vào BuildingEngine.getRoomRentPerCycle (nếu chưa wrap)
-    if (global.BuildingEngine && typeof global.BuildingEngine.getRoomRentPerCycle === 'function' && !global.BuildingEngine._townMapRentHooked) {
+    // 1. Nối % tăng giá thuê vào BuildingEngine.getRoomRentPerCycle (chỉ wrap 1 lần)
+    if (
+      global.BuildingEngine &&
+      typeof global.BuildingEngine.getRoomRentPerCycle === 'function' &&
+      !global.BuildingEngine._townMapRentHooked
+    ) {
       const origRent = global.BuildingEngine.getRoomRentPerCycle.bind(global.BuildingEngine);
       global.BuildingEngine._townMapRentHooked = true;
       global.BuildingEngine.getRoomRentPerCycle = function (room) {
@@ -406,7 +410,15 @@
     // Bóng tròn mềm dưới gốc cây
     ctx.fillStyle = 'rgba(72, 90, 62, 0.17)';
     ctx.beginPath();
-    ctx.ellipse(pt.x, pt.y + 2.5, (style === 'flowerBush' ? 16 : 19) * s, (style === 'flowerBush' ? 7.5 : 9.5) * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      pt.x,
+      pt.y + 2.5,
+      (style === 'flowerBush' ? 16 : 19) * s,
+      (style === 'flowerBush' ? 7.5 : 9.5) * s,
+      0,
+      0,
+      Math.PI * 2
+    );
     ctx.fill();
 
     if (style === 'pine') {
@@ -437,7 +449,6 @@
           1.55
         );
       }
-      // Điểm nhấn sáng nhẹ trên đỉnh thông
       ctx.fillStyle = 'rgba(255, 253, 245, 0.45)';
       ctx.beginPath();
       ctx.arc(pt.x - 1.5 * s + sway, pt.y - 42 * s, 2.3 * s, 0, Math.PI * 2);
@@ -451,7 +462,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Tán hoa anh đào 4 cụm bồng bềnh hồng phấn
       ctx.fillStyle = '#EFA8BC';
       ctx.beginPath();
       ctx.arc(pt.x - 12 * s + sway * 0.7, pt.y - 29 * s, 12.5 * s, 0, Math.PI * 2);
@@ -465,7 +475,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Đốm hoa trắng hồng rực rỡ
       const petals = [[-7, -41], [6, -37], [-3, -31], [11, -27], [-12, -28]];
       for (const [ox, oy] of petals) {
         ctx.fillStyle = '#FFF5F8';
@@ -474,7 +483,6 @@
         ctx.fill();
       }
 
-      // 2 cánh hoa rơi chậm êm dịu
       for (let p = 0; p < 2; p++) {
         const cycle = (animTime * 0.45 + spot.gx * 0.37 + p * 0.5) % 1;
         const px = pt.x + (p === 0 ? -9 : 8) * s + Math.sin(cycle * 6 + p) * 5;
@@ -501,21 +509,18 @@
       ];
       const [baseCol, topCol, dotCol] = schemes[spot.tone % schemes.length];
 
-      // Tầng kem dưới
       ctx.fillStyle = baseCol;
       ctx.beginPath();
       ctx.ellipse(pt.x + sway * 0.5, pt.y - 25 * s, 16 * s, 12.5 * s, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Tầng kem trên
       ctx.fillStyle = topCol;
       ctx.beginPath();
       ctx.arc(pt.x + sway, pt.y - 38 * s, 11.5 * s, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Hạt cốm / bông kem nhỏ trên đỉnh
       ctx.fillStyle = dotCol;
       ctx.beginPath();
       ctx.arc(pt.x + sway, pt.y - 49 * s, 3.2 * s, 0, Math.PI * 2);
@@ -537,7 +542,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Các bông hoa pastel 5 điểm
       const blooms = [
         [-8, -7, '#F5B5C8'],
         [-2, -14, '#F8DF8C'],
@@ -638,25 +642,22 @@
       drawIsoQuad(ctx, gx - 0.62, gy + d * 0.3, 0.52, d * 0.42, '#EFE5D6', 1.0);
     }
 
-    // Hiệu ứng ánh đèn nền ấm tỏa nhẹ khi đã mở khóa
+    // Hiệu ứng ánh đèn ấm tỏa nhẹ khi đã mở khóa
     const center = isoToWorld(gx + w * 0.5, gy + d * 0.5);
     if (unlocked) {
       const glowRadius = 56 + lv * 14;
       const g = ctx.createRadialGradient(center.x, center.y - 10, 6, center.x, center.y - 10, glowRadius);
-      g.addColorStop(0, lv >= 3 ? 'rgba(255, 240, 178, 0.42)' : 'rgba(255, 244, 198, 0.28)');
+      g.addColorStop(0, lv >= 3 ? 'rgba(255, 240, 178, 0.44)' : 'rgba(255, 244, 198, 0.28)');
       g.addColorStop(1, 'rgba(255, 244, 198, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(center.x, center.y - 10, glowRadius, 0, Math.PI * 2);
       ctx.fill();
-    }
-
-    // Làm dịu nhẹ màu công trình nếu chưa mở khóa
-    if (!unlocked) {
+    } else {
       ctx.globalAlpha = 0.78;
     }
 
-    // 2. Vẽ kiến trúc đặc trưng của từng khu tiện ích
+    // 2. Kiến trúc đặc trưng của từng công trình
     const h = 44 + (unlocked ? (lv - 1) * 4 : 0);
 
     if (fac.id === 'reception') {
@@ -667,20 +668,17 @@
         right: '#EDE0CE',
       }, 1.7);
 
-      // Mái bo viền xanh xô thơm ấm cúng
       drawIsoBox(ctx, gx - 0.08, gy - 0.08, w + 0.16, d + 0.16, 8, {
         top: '#9BC8AE',
         left: '#85B59A',
         right: '#73A489',
       }, 1.5, h);
 
-      // Cửa kính quầy đón khách sáng đèn vàng ấm
       const winCol = unlocked ? '#FFF2BE' : '#CBD6DC';
       drawIsoFace(ctx, gx + 0.25, gy + d + 0.01, gx + 1.35, gy + d + 0.01, 22, winCol, 1.4, 8);
-      // Cửa giao nhận bưu kiện
       drawIsoFace(ctx, gx + 1.55, gy + d + 0.01, gx + 2.2, gy + d + 0.01, 26, '#DFB990', 1.4, 2);
 
-      // Kiện hàng bưu kiện xếp bên hông phải
+      // Kiện hàng bưu kiện xếp bên hông
       drawIsoBox(ctx, gx + w - 0.65, gy + d - 0.55, 0.45, 0.42, 11, {
         top: '#ECC58D', left: '#DFB377', right: '#C99B60',
       }, 1.2, 0);
@@ -690,7 +688,7 @@
         }, 1.1, 11);
       }
 
-      // Chuông lễ tân & biểu tượng gói hàng trên mái
+      // Chuông lễ tân trên mái
       const roofPt = isoToWorld(gx + w * 0.5, gy + d * 0.5);
       ctx.fillStyle = '#F6DF9B';
       setOutline(ctx, 1.4);
@@ -707,14 +705,12 @@
         right: '#DFEDF2',
       }, 1.7);
 
-      // Viền mái pastel xanh trời
       drawIsoBox(ctx, gx - 0.08, gy - 0.08, w + 0.16, d + 0.16, 7, {
         top: '#9BC4DC',
         left: '#85B1CB',
         right: '#729EB9',
       }, 1.5, h);
 
-      // Mặt kính rộng nhìn thấy 2 máy giặt + lồng giặt xoay khi đã mở khóa
       const glassCol = unlocked ? '#E8F7FC' : '#C8D3D9';
       drawIsoFace(ctx, gx + 0.22, gy + d + 0.01, gx + w - 0.22, gy + d + 0.01, 25, glassCol, 1.4, 5);
 
@@ -730,7 +726,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Lồng kính máy giặt xoay tròn
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy + 1.5, 5.2, 0, Math.PI * 2);
@@ -752,7 +747,7 @@
         ctx.stroke();
       }
 
-      // Biểu tượng máy giặt tròn nổi trên biển nóc
+      // Biểu tượng máy giặt nổi trên mái
       const signPt = isoToWorld(gx + w * 0.5, gy + d * 0.5);
       ctx.fillStyle = '#FFFDF9';
       setOutline(ctx, 1.5);
@@ -773,7 +768,7 @@
         right: '#EDE0D2',
       }, 1.7);
 
-      // Mái hiên sọc hồng đào - trắng kem nhô ra phía trước quán
+      // Mái hiên sọc hồng đào - kem nhô ra phía trước
       const stripes = 6;
       for (let i = 0; i < stripes; i++) {
         const sx1 = gx + 0.85 + (shopW * i) / stripes;
@@ -795,10 +790,9 @@
         );
       }
 
-      // Cửa kính ấm áp & bảng thực đơn
       drawIsoFace(ctx, gx + 1.05, gy + d + 0.01, gx + 2.45, gy + d + 0.01, 20, unlocked ? '#FFF0C0' : '#CFD6DA', 1.4, 4);
 
-      // Góc bàn cà phê ngoài trời + ô che pastel phía sân tây của quán
+      // Bàn tròn cà phê ngoài trời + ghế pastel + ô che nắng
       const tablePt = isoToWorld(gx + 0.42, gy + d * 0.56);
       setOutline(ctx, 1.5);
       ctx.beginPath();
@@ -810,7 +804,7 @@
       ctx.ellipse(tablePt.x, tablePt.y - 13, 12, 6.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      // 2 ghế tròn nhỏ cạnh bàn
+
       for (const [ox, oy] of [[-13, 3], [13, -1]]) {
         ctx.fillStyle = '#F3C6C6';
         ctx.beginPath();
@@ -818,7 +812,7 @@
         ctx.fill();
         ctx.stroke();
       }
-      // Ô che nắng pastel khi đạt Lv.2+ hoặc đã mở khóa
+
       if (unlocked) {
         setOutline(ctx, 1.5);
         ctx.beginPath();
@@ -831,10 +825,8 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-      }
 
-      // Làn khói cà phê ấm bay nhẹ trên mái khi đã mở khóa
-      if (unlocked) {
+        // Làn khói cà phê ấm bay nhẹ trên mái
         const cupPt = isoToWorld(gx + 1.75, gy + d * 0.5);
         ctx.save();
         ctx.strokeStyle = 'rgba(182, 156, 140, 0.72)';
@@ -858,31 +850,27 @@
         right: '#DFEAE3',
       }, 1.7);
 
-      // Mái hiện đại bo viền pastel
       drawIsoBox(ctx, gx - 0.08, gy - 0.08, w + 0.16, d + 0.16, 6, {
         top: '#8BB89F',
         left: '#77A48B',
         right: '#659279',
       }, 1.5, h + 4);
 
-      // Hệ cửa kính lớn toàn mặt tiền (sáng đèn ấm khi mở khóa, lộ thảm yoga pastel mờ bên trong)
       const glassC = unlocked ? '#E3F6F1' : '#C6D1D4';
       drawIsoFace(ctx, gx + 0.2, gy + d + 0.01, gx + w - 0.2, gy + d + 0.01, 29, glassC, 1.5, 4);
-      // Vạch chia khung kính & ánh chéo phản chiếu
       const gMid = isoToWorld(gx + w * 0.5, gy + d + 0.02);
       setOutline(ctx, 1.3);
       ctx.beginPath();
       ctx.moveTo(gMid.x, gMid.y - 33);
       ctx.lineTo(gMid.x, gMid.y - 4);
       ctx.stroke();
+
       if (unlocked) {
-        // Thảm Yoga hồng đào nhìn xuyên qua kính
         drawIsoFace(ctx, gx + 0.4, gy + d + 0.02, gx + 1.15, gy + d + 0.02, 5, 'rgba(243, 198, 198, 0.85)', 0, 5);
-        // Ánh đèn trần ấm hắt sau kính
         drawIsoFace(ctx, gx + 0.25, gy + d + 0.02, gx + w - 0.25, gy + d + 0.02, 7, 'rgba(255, 245, 198, 0.55)', 0, 26);
       }
 
-      // Biển hiệu quả tạ sắc nét dựng trên mái
+      // Biển hiệu quả tạ dựng trên mái
       const signPt = isoToWorld(gx + w * 0.5, gy + d * 0.5);
       const sy = signPt.y - h - 22;
       ctx.fillStyle = '#FFFDF9';
@@ -892,7 +880,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Vẽ icon quả tạ màu xanh xô thơm đậm
       ctx.fillStyle = unlocked ? '#6B997C' : '#9AA4A8';
       ctx.fillRect(signPt.x - 9, sy - 1.5, 18, 3);
       ctx.beginPath();
@@ -904,12 +891,12 @@
 
     ctx.globalAlpha = 1;
 
-    // 3. Nếu chưa mở khóa: đặt rào chắn sọc vàng-đen phía trước & biển khóa Lv.X
+    // 3. Nếu chưa mở khóa: rào chắn sọc vàng-đen phía trước
     if (!unlocked) {
       drawMiniBarrier(ctx, gx + 0.15, gy + d + 0.16, gx + w - 0.15, gy + d + 0.16);
     }
 
-    // 4. Biển tên tiện ích lơ lửng gọn gàng phía trên mái
+    // 4. Biển tên gọn phía trên mái
     const topCenter = isoToWorld(gx + w * 0.5, gy + d * 0.5);
     const badgeLabel = unlocked
       ? `${fac.icon} ${fac.shortName} · Lv.${lv}`
@@ -998,10 +985,11 @@
   }
 
   // ==========================================================================
-  // 8. HOOK RENDER 60FPS VÀO CANVAS CỦA BUILDING.JS (KHÔNG SỬA BUILDING.JS)
+  // 8. HOOK RENDER 60FPS VÀO CANVAS CỦA BUILDING.JS (CHỐNG RE-ENTRANCY TUYỆT ĐỐI)
   // ==========================================================================
   let lastWorldTransform = null;
   let inBuildingRender = false;
+  let renderingOverlay = false;
   let saveDepth = 0;
   let backPassDrawn = false;
   let lastKnownTownLevel = 1;
@@ -1045,22 +1033,24 @@
     let landlordSplitKey = Infinity;
 
     ctx.setTransform = function (...args) {
-      inBuildingRender = true;
-      saveDepth = 0;
-      backPassDrawn = false;
-      frameDrawables = collectTownDrawables();
-      const ll = global.BuildingEngine?.getLandlord?.();
-      landlordSplitKey = ll ? (ll.gx + ll.gy + 0.12) : Infinity;
+      if (!renderingOverlay) {
+        inBuildingRender = true;
+        saveDepth = 0;
+        backPassDrawn = false;
+        frameDrawables = collectTownDrawables();
+        const ll = global.BuildingEngine?.getLandlord?.();
+        landlordSplitKey = ll ? (ll.gx + ll.gy + 0.12) : Infinity;
+      }
       return origSetTransform(...args);
     };
 
     ctx.save = function () {
-      if (inBuildingRender) saveDepth += 1;
+      if (inBuildingRender && !renderingOverlay) saveDepth += 1;
       return origSave();
     };
 
     ctx.restore = function () {
-      if (inBuildingRender && saveDepth === 1) {
+      if (inBuildingRender && !renderingOverlay && saveDepth === 1) {
         // Lưu ma trận camera hiện tại để hit-test click chuẩn xác ở mọi mức Zoom/Pan
         try {
           lastWorldTransform = ctx.getTransform();
@@ -1068,33 +1058,46 @@
           /* ignore */
         }
 
-        // Vẽ các vật thể chưa vẽ (nằm trước Chủ nhà) + hiệu ứng hạt lấp lánh
-        for (const item of frameDrawables) {
-          if (!backPassDrawn || item.sortKey > landlordSplitKey) {
-            item.draw(ctx);
-          }
-        }
-        drawEffects(ctx);
-
-        saveDepth = 0;
+        // Bật cờ renderingOverlay trước khi vẽ để các lệnh save/restore nội bộ không làm lệch saveDepth
         inBuildingRender = false;
+        saveDepth = 0;
+        renderingOverlay = true;
+        try {
+          for (const item of frameDrawables) {
+            if (!backPassDrawn || item.sortKey > landlordSplitKey) {
+              item.draw(ctx);
+            }
+          }
+          drawEffects(ctx);
+        } finally {
+          renderingOverlay = false;
+        }
         return origRestore();
       }
-      if (inBuildingRender && saveDepth > 0) saveDepth -= 1;
+      if (inBuildingRender && !renderingOverlay && saveDepth > 0) saveDepth -= 1;
       return origRestore();
     };
 
-    // Hook nhẹ ChibiSprites.getSprite để vẽ lớp cây & tiện ích phía SAU Chủ nhà đúng chuẩn độ sâu 2.5D
-    if (global.ChibiSprites && typeof global.ChibiSprites.getSprite === 'function' && !global.ChibiSprites._townMapDepthHooked) {
+    // Hook nhẹ ChibiSprites.getSprite để vẽ lớp cây & tiện ích phía SAU Chủ nhà đúng độ sâu 2.5D
+    if (
+      global.ChibiSprites &&
+      typeof global.ChibiSprites.getSprite === 'function' &&
+      !global.ChibiSprites._townMapDepthHooked
+    ) {
       const origGetSprite = global.ChibiSprites.getSprite.bind(global.ChibiSprites);
       global.ChibiSprites._townMapDepthHooked = true;
       global.ChibiSprites.getSprite = function (charId, frame) {
-        if (inBuildingRender && saveDepth === 1 && !backPassDrawn && charId === 'landlord') {
+        if (inBuildingRender && !renderingOverlay && saveDepth === 1 && !backPassDrawn && charId === 'landlord') {
           backPassDrawn = true;
-          for (const item of frameDrawables) {
-            if (item.sortKey <= landlordSplitKey) {
-              item.draw(ctx);
+          renderingOverlay = true;
+          try {
+            for (const item of frameDrawables) {
+              if (item.sortKey <= landlordSplitKey) {
+                item.draw(ctx);
+              }
             }
+          } finally {
+            renderingOverlay = false;
           }
         }
         return origGetSprite(charId, frame);
@@ -1105,7 +1108,7 @@
   }
 
   // ==========================================================================
-  // 9. HIT-TEST CLICK & HOVER TRÊN 4 CÔNG TRÌNH TIỆN ÍCH 2.5D
+  // 9. HIT-TEST CLICK & HOVER TRÊN 4 CÔNG TRÌNH TIỆN ÍCH (KHÔNG KẸT DRAG CAMERA)
   // ==========================================================================
   function hitTestFacility(clientX, clientY) {
     const canvas = document.getElementById('gameCanvas');
@@ -1122,7 +1125,7 @@
       return null;
     }
 
-    // Kiểm tra cả nền đất (worldPt) lẫn phần thân/mái nổi 2.5D (worldPt.y + 34)
+    // Kiểm tra cả nền đất lẫn phần thân/mái nổi 2.5D
     const testPoints = [
       worldToIso(worldPt.x, worldPt.y),
       worldToIso(worldPt.x, worldPt.y + 34),
@@ -1155,7 +1158,7 @@
     canvas.addEventListener('pointerdown', (e) => {
       downX = e.clientX;
       downY = e.clientY;
-    }, true);
+    });
 
     canvas.addEventListener('pointermove', (e) => {
       if (global.CozyBridge?.isAnyModalOpen?.()) {
@@ -1165,8 +1168,9 @@
       const fac = hitTestFacility(e.clientX, e.clientY);
       hoveredFacilityId = fac ? fac.id : null;
       if (fac) canvas.style.cursor = 'pointer';
-    }, true);
+    });
 
+    // Chạy ở bubble phase (sau building.js) để camera.isDragging luôn được reset sạch sẽ
     canvas.addEventListener('pointerup', (e) => {
       if (e.button !== 0) return;
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) return;
@@ -1175,16 +1179,13 @@
       const fac = hitTestFacility(e.clientX, e.clientY);
       if (!fac) return;
 
-      e.stopImmediatePropagation();
-      e.preventDefault();
-
       // Điều Chủ nhà dạo tới ngay vỉa hè cạnh công trình tiện ích đó
       const approachGx = fac.walkwaySide === 'east' ? fac.gx + fac.w + 0.72 : fac.gx - 0.72;
       const approachGy = fac.gy + fac.d * 0.55;
       global.BuildingEngine?.sendLandlordToIso?.(approachGx, approachGy);
 
       openFacilityCard(fac.id);
-    }, true);
+    });
   }
 
   // ==========================================================================
@@ -1209,14 +1210,15 @@
         transform: translateY(12px);
       }
 
-      /* Nút nhỏ "Trang trí phố" + chip tổng % giá thuê đặt gọn góc trái trên */
+      /* Nút nhỏ "Trang trí phố" + chip tổng % giá thuê đặt gọn góc phải trên (không đè lên các module khác) */
       .tm-top-strip {
         top: 58px;
-        left: 18px;
+        right: 18px;
         display: inline-flex;
         align-items: center;
         gap: 8px;
         flex-wrap: wrap;
+        justify-content: flex-end;
       }
       .tm-decor-toggle {
         display: inline-flex;
@@ -1352,7 +1354,7 @@
       /* Thẻ thông tin & nâng cấp 4 Khu Tiện Ích */
       .tm-fac-card {
         right: 16px;
-        top: 68px;
+        top: 98px;
         width: min(336px, calc(100vw - 32px));
         background: rgba(255, 253, 249, 0.97);
         backdrop-filter: blur(10px);
@@ -1457,7 +1459,7 @@
       }
 
       @media (max-width: 640px) {
-        .tm-top-strip { top: 52px; left: 10px; }
+        .tm-top-strip { top: 52px; right: 10px; }
         .tm-decor-bar { bottom: 118px; padding: 10px; }
         .tm-tree-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .tm-fac-card { right: 10px; top: 96px; }
@@ -1470,12 +1472,12 @@
     topStrip.className = 'tm-hud tm-top-strip';
     topStrip.id = 'tmTopStrip';
     topStrip.innerHTML = `
-      <button class="tm-decor-toggle" id="btnToggleStreetDecor" type="button" title="Đổi loại cây trang trí dọc vỉa hè">
-        <span>🌿 Trang trí phố</span>
-      </button>
       <div class="tm-boost-chip" id="tmRentBoostChip" title="Tổng thưởng % giá thuê từ 4 khu tiện ích">
         Thuê nhà <strong>+0%</strong>
       </div>
+      <button class="tm-decor-toggle" id="btnToggleStreetDecor" type="button" title="Đổi loại cây trang trí dọc vỉa hè">
+        <span>🌿 Trang trí phố</span>
+      </button>
     `;
     document.body.appendChild(topStrip);
 
@@ -1494,7 +1496,6 @@
     facCard.hidden = true;
     document.body.appendChild(facCard);
 
-    // Gắn sự kiện mở/đóng thanh Trang trí phố
     document.getElementById('btnToggleStreetDecor')?.addEventListener('click', () => toggleDecorBar());
 
     // Phím Esc để đóng thẻ tiện ích hoặc thanh chọn cây
@@ -1535,7 +1536,6 @@
     saveMapState();
     renderDecorBar();
 
-    // Nổ vài hạt lấp lánh nhẹ dọc vỉa hè trung tâm để báo đổi cây tức thì
     for (const sample of TOWN_MAP_CONFIG.sidewalkTreeSpots.slice(0, 6)) {
       spawnSparklesAtIso(sample.gx, sample.gy, 6);
     }
@@ -1732,7 +1732,7 @@
   }
 
   // ==========================================================================
-  // 11. VÒNG LẶP CẬP NHẬT HẠT LẤP LÁNH & THEO DÕI TỰ MỞ KHÓA THEO CẤP THỊ TRẤN
+  // 11. VÒNG LẶP CẬP NHẬT HẠT LẤP LÁNH & TỰ ĐỘNG SÁNG ĐÈN KHI LÊN CẤP THỊ TRẤN
   // ==========================================================================
   let lastTs = 0;
 
@@ -1742,7 +1742,6 @@
     lastTs = ts;
     animTime += dt;
 
-    // Cập nhật hạt lấp lánh & chữ nổi
     for (let i = sparkles.length - 1; i >= 0; i--) {
       const s = sparkles[i];
       s.life -= dt;
