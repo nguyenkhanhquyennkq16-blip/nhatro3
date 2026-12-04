@@ -1,95 +1,139 @@
 /**
  * ============================================================================
- * COZY APARTMENT — RESIDENTS, RECRUITMENT, ROUTINES & SOCIAL FEED (residents.js)
+ * COZY APARTMENT — RESIDENTS, INCOME TIERS, BUDGET SYSTEM & 2.5D ROUTINES (residents.js)
  * ============================================================================
- * Module độc lập, tương thích trực tiếp với:
- *   - sprites.js   (window.ChibiSprites)
- *   - srs.js       (window.SRS, window.CozyBridge)
- *   - building.js  (window.BUILDING_CONFIG, window.BuildingEngine)
+ * Tương thích hoàn hảo với toàn bộ hệ sinh thái 2.5D Cozy Town:
+ *   - sprites.js   (18 nhân vật Chibi Offscreen 2x)
+ *   - srs.js       (SRS, CozyBridge, IdleEarnings)
+ *   - building.js  (TOWN_STATE, BUILDING_CONFIG, BuildingEngine — 2.5D Isometric)
+ *   - town-map.js  (TOWN_MAP_CONFIG, TownMapEngine — 4 khu tiện ích & cây vỉa hè)
+ *   - upgrades.js  (UPGRADES_CONFIG, UpgradesEngine — 4 món nội thất Lv.1 -> Lv.3)
+ *   - events.js    (RESIDENT_STORIES, EventsEngine — Góc tâm sự)
  *
- * Tuyệt đối giữ nguyên code và dữ liệu localStorage cũ:
- *   - cozy_apt_vocab_v1, cozy_apt_state_v1, lastOnlineTime, cozy_apt_building_v1
- * Dữ liệu riêng của cư dân & Bảng Tin Phố Trọ lưu tách biệt tại: cozy_apt_residents_v1
+ * Bảo toàn 100% các khóa localStorage cũ. Dữ liệu riêng lưu tại: cozy_apt_residents_v1
  */
 (function (global) {
   'use strict';
 
   // ==========================================================================
-  // 1. RESIDENT_PROFILES — DỮ LIỆU CƯ DÂN TÁCH BẠCH ĐỂ DỄ CHỈNH SỬA / MỞ RỘNG
+  // 1. RESIDENT_PROFILES — ĐỦ 18 NHÂN VẬT SPRITES.JS PHÂN 3 NHÓM THU NHẬP & THÓI QUEN
   // ==========================================================================
   const RESIDENT_PROFILES = [
-    // --- HẠNG 1: KHÁCH THUÊ KHỞI ĐẦU (Tiện ích T0 Lv.1) ---
+    // ------------------------------------------------------------------------
+    // NHÓM TIẾT KIỆM (Tier 1) — Ngân sách thấp (140 – 175 xu/giờ), thích phòng cơ bản
+    // ------------------------------------------------------------------------
     {
       spriteId: 'student',
-      name: 'Minh Anh',
-      handle: '@minhanh.intern',
-      job: 'Sinh viên thực tập',
+      name: 'Bé Thảo',
+      handle: '@bethao.sv',
+      job: 'Sinh viên năm 3',
       tier: 1,
-      tierLabel: 'Phổ thông',
-      incomePerHour: 72,
-      rentBonusPerCycle: 6,
-      requiredFacility: { id: 'reception', minLevel: 1, label: 'Quầy Lễ Tân Lv.1' },
-      bio: 'Chăm ôn tiếng Anh mỗi tối, thích phòng yên tĩnh và ánh đèn bàn dịu mắt.',
-      favoriteRoomSpot: 'study',
-      favoriteShop: 'cafe',
+      tierKey: 'budget',
+      tierLabel: 'Tiết Kiệm',
+      maxBudgetPerHour: 150,
+      incomePerHour: 150,
+      rentBonusPerCycle: 5,
+      minFurnitureLevel: 1,
+      requiredFacilities: [{ id: 'reception', minLevel: 1, label: 'Quầy Lễ Tân & Quán ăn bình dân' }],
+      habit: 'admireTrees',
+      habitLabel: 'Hay đi bộ ngắm cây dọc vỉa hè & ôn bài',
+      bio: 'Sinh viên chăm chỉ săn học bổng, chuộng phòng cơ bản giá êm để dành tiền mua sách.',
+      hireable: true,
     },
     {
       spriteId: 'cozyguy',
       name: 'Khánh Duy',
-      handle: '@duy.timviec',
-      job: 'Người đang tìm việc',
+      handle: '@duy.thuctap',
+      job: 'Thực tập sinh',
       tier: 1,
-      tierLabel: 'Phổ thông',
-      incomePerHour: 65,
+      tierKey: 'budget',
+      tierLabel: 'Tiết Kiệm',
+      maxBudgetPerHour: 145,
+      incomePerHour: 145,
       rentBonusPerCycle: 5,
-      requiredFacility: { id: 'laundry', minLevel: 1, label: 'Tiệm Giặt Ủi Lv.1' },
-      bio: 'Hay mặc hoodie uống cacao nóng, đang rải CV khắp nơi nhưng trả tiền trọ luôn đúng hẹn.',
-      favoriteRoomSpot: 'bed',
-      favoriteShop: 'laundry',
+      minFurnitureLevel: 1,
+      requiredFacilities: [{ id: 'reception', minLevel: 1, label: 'Quầy Lễ Tân & Quán ăn bình dân' }],
+      habit: 'visitCafe',
+      habitLabel: 'Hay ghé góc ăn uống làm cốc cacao nóng',
+      bio: 'Mới đi thực tập lương còn khiêm tốn, chỉ mong phòng ấm cúng vừa túi tiền.',
+      hireable: true,
     },
     {
       spriteId: 'handyman',
       name: 'Tuấn Kiệt',
       handle: '@kiet.suachua',
-      job: 'Thợ sửa chữa đa năng',
+      job: 'Thợ sửa chữa trẻ',
       tier: 1,
-      tierLabel: 'Phổ thông',
-      incomePerHour: 86,
-      rentBonusPerCycle: 8,
-      requiredFacility: { id: 'courier', minLevel: 1, label: 'Trạm Chuyển Phát Lv.1' },
-      bio: 'Thường đặt linh kiện online giao về trạm bưu kiện, tính tình xởi lởi hay giúp hàng xóm.',
-      favoriteRoomSpot: 'balcony',
-      favoriteShop: 'courier',
+      tierKey: 'budget',
+      tierLabel: 'Tiết Kiệm',
+      maxBudgetPerHour: 165,
+      incomePerHour: 165,
+      rentBonusPerCycle: 7,
+      minFurnitureLevel: 1,
+      requiredFacilities: [{ id: 'reception', minLevel: 1, label: 'Quầy Lễ Tân & Trạm Giao Hàng' }],
+      habit: 'visitReception',
+      habitLabel: 'Hay ghé Trạm Giao Hàng nhận đồ nghề',
+      bio: 'Khéo tay hay giúp hàng xóm vặn ốc, sống giản dị và tiết kiệm.',
+      hireable: true,
     },
-    {
-      spriteId: 'artist',
-      name: 'Hà My',
-      handle: '@hamy.pastel',
-      job: 'Họa sĩ tự do',
-      tier: 1,
-      tierLabel: 'Phổ thông',
-      incomePerHour: 96,
-      rentBonusPerCycle: 10,
-      requiredFacility: { id: 'cafe', minLevel: 1, label: 'Quán Cà Phê Lv.1' },
-      bio: 'Vẽ minh họa màu nước bên ban công, nghiện cà phê sữa mỗi sáng để lấy cảm hứng.',
-      favoriteRoomSpot: 'balcony',
-      favoriteShop: 'cafe',
-    },
-
-    // --- HẠNG 2: KHÁCH THUÊ ỔN ĐỊNH (Tiện ích T0 Lv.2) ---
     {
       spriteId: 'grandma',
       name: 'Bà Tư Lan',
-      handle: '@batulan.tra',
+      handle: '@batulan.len',
       job: 'Nghệ nhân đan len về hưu',
+      tier: 1,
+      tierKey: 'budget',
+      tierLabel: 'Tiết Kiệm',
+      maxBudgetPerHour: 160,
+      incomePerHour: 160,
+      rentBonusPerCycle: 6,
+      minFurnitureLevel: 1,
+      requiredFacilities: [{ id: 'reception', minLevel: 1, label: 'Quầy Lễ Tân & Quán ăn bình dân' }],
+      habit: 'admireTrees',
+      habitLabel: 'Hay đứng ngắm cây xanh & hóng gió phố',
+      bio: 'Sống bằng lương hưu nhẹ nhàng, thích đi dạo dưới hàng cây vỉa hè mỗi sáng.',
+      hireable: true,
+    },
+    {
+      spriteId: 'musician',
+      name: 'Hoàng Nam',
+      handle: '@nam.acoustic',
+      job: 'Thực tập sinh nhạc viện',
+      tier: 1,
+      tierKey: 'budget',
+      tierLabel: 'Tiết Kiệm',
+      maxBudgetPerHour: 175,
+      incomePerHour: 175,
+      rentBonusPerCycle: 8,
+      minFurnitureLevel: 1,
+      requiredFacilities: [{ id: 'reception', minLevel: 1, label: 'Quầy Lễ Tân & Quán ăn bình dân' }],
+      habit: 'admireTrees',
+      habitLabel: 'Hay dạo phố ngắm cây tìm giai điệu mới',
+      bio: 'Ôm đàn ukulele đi diễn phòng trà nhỏ cuối tuần, thích khu phố yên bình giá phải chăng.',
+      hireable: true,
+    },
+
+    // ------------------------------------------------------------------------
+    // NHÓM TRUNG LƯU (Tier 2) — Ngân sách khá (380 – 460 xu/giờ)
+    // Yêu cầu: Tiệm Giặt Sấy (mở Lv.2) & Nội thất Lv.2+
+    // ------------------------------------------------------------------------
+    {
+      spriteId: 'officeLady',
+      name: 'Ngọc Hân',
+      handle: '@han.office',
+      job: 'Nhân viên văn phòng',
       tier: 2,
-      tierLabel: 'Ổn định',
-      incomePerHour: 132,
-      rentBonusPerCycle: 15,
-      requiredFacility: { id: 'reception', minLevel: 2, label: 'Quầy Lễ Tân Lv.2' },
-      bio: 'Yêu sự gọn gàng, hay pha trà hoa cúc mời chủ nhà và tặng khăn len cho cả tầng.',
-      favoriteRoomSpot: 'balcony',
-      favoriteShop: 'reception',
+      tierKey: 'middle',
+      tierLabel: 'Trung Lưu',
+      maxBudgetPerHour: 400,
+      incomePerHour: 400,
+      rentBonusPerCycle: 18,
+      minFurnitureLevel: 2,
+      requiredFacilities: [{ id: 'laundry', minLevel: 1, label: 'Tiệm Giặt Sấy Tự Động' }],
+      habit: 'visitCafe',
+      habitLabel: 'Sáng ghé Khu Ăn Uống mua cà phê mang đi',
+      bio: 'Bận rộn giờ hành chính nên rất cần Tiệm Giặt Sấy tự động và căn phòng gọn đẹp Lv.2+.',
+      hireable: true,
     },
     {
       spriteId: 'baker',
@@ -97,27 +141,35 @@
       handle: '@bao.croissant',
       job: 'Thợ làm bánh',
       tier: 2,
-      tierLabel: 'Ổn định',
-      incomePerHour: 145,
-      rentBonusPerCycle: 17,
-      requiredFacility: { id: 'cafe', minLevel: 2, label: 'Quán Cà Phê Lv.2' },
-      bio: 'Dậy sớm nướng bánh sừng bò thơm nức hành lang, chỉ mong bếp và quán cà phê thật ấm cúng.',
-      favoriteRoomSpot: 'kitchen',
-      favoriteShop: 'cafe',
+      tierKey: 'middle',
+      tierLabel: 'Trung Lưu',
+      maxBudgetPerHour: 410,
+      incomePerHour: 410,
+      rentBonusPerCycle: 19,
+      minFurnitureLevel: 2,
+      requiredFacilities: [{ id: 'laundry', minLevel: 1, label: 'Tiệm Giặt Sấy Tự Động' }],
+      habit: 'visitCafe',
+      habitLabel: 'Hay ghé Khu Ăn Uống & Cà Phê thưởng bánh',
+      bio: 'Thu nhập ổn định từ tiệm bánh ngọt, cần tiệm giặt sấy tạp dề và góc bếp nâng cấp Lv.2+.',
+      hireable: true,
     },
     {
-      spriteId: 'musician',
-      name: 'Hoàng Nam',
-      handle: '@nam.ukulele',
-      job: 'Nhạc công indie',
+      spriteId: 'streamer',
+      name: 'Linh Chi',
+      handle: '@chi.streaming',
+      job: 'Nữ Streamer',
       tier: 2,
-      tierLabel: 'Ổn định',
-      incomePerHour: 156,
-      rentBonusPerCycle: 19,
-      requiredFacility: { id: 'laundry', minLevel: 2, label: 'Tiệm Giặt Ủi Lv.2' },
-      bio: 'Luôn đeo tai nghe sáng tác nhạc dịu nhẹ, cần tiệm giặt ủi nhanh gọn cho đồ diễn.',
-      favoriteRoomSpot: 'study',
-      favoriteShop: 'laundry',
+      tierKey: 'middle',
+      tierLabel: 'Trung Lưu',
+      maxBudgetPerHour: 440,
+      incomePerHour: 440,
+      rentBonusPerCycle: 22,
+      minFurnitureLevel: 2,
+      requiredFacilities: [{ id: 'laundry', minLevel: 1, label: 'Tiệm Giặt Sấy Tự Động' }],
+      habit: 'visitLaundry',
+      habitLabel: 'Hay ghé Tiệm Giặt Sấy & Trạm Giao Hàng',
+      bio: 'Livestream mỗi tối với tai nghe mèo, chuộng phòng có bàn học & kệ sách Lv.2+ lên hình cực xinh.',
+      hireable: true,
     },
     {
       spriteId: 'developer',
@@ -125,79 +177,240 @@
       handle: '@minh.devlife',
       job: 'Kỹ sư phần mềm',
       tier: 2,
-      tierLabel: 'Ổn định',
-      incomePerHour: 178,
-      rentBonusPerCycle: 23,
-      requiredFacility: { id: 'courier', minLevel: 2, label: 'Trạm Chuyển Phát Lv.2' },
-      bio: 'Làm việc từ xa, đặt bàn phím cơ và sách ngoại văn liên tục nên rất cần trạm bưu kiện xịn.',
-      favoriteRoomSpot: 'study',
-      favoriteShop: 'courier',
+      tierKey: 'middle',
+      tierLabel: 'Trung Lưu',
+      maxBudgetPerHour: 430,
+      incomePerHour: 430,
+      rentBonusPerCycle: 21,
+      minFurnitureLevel: 2,
+      requiredFacilities: [{ id: 'laundry', minLevel: 1, label: 'Tiệm Giặt Sấy Tự Động' }],
+      habit: 'visitLaundry',
+      habitLabel: 'Hay ghé Tiệm Giặt Sấy & đi dạo giãn mắt',
+      bio: 'Làm việc từ xa thu nhập tốt, không thích tự giặt tay nên bắt buộc khu phố phải có Tiệm Giặt Sấy.',
+      hireable: true,
+    },
+    {
+      spriteId: 'milkTeaLady',
+      name: 'Khả Hân',
+      handle: '@han.milktea',
+      job: 'Chủ tiệm trà sữa online',
+      tier: 2,
+      tierKey: 'middle',
+      tierLabel: 'Trung Lưu',
+      maxBudgetPerHour: 390,
+      incomePerHour: 390,
+      rentBonusPerCycle: 17,
+      minFurnitureLevel: 2,
+      requiredFacilities: [{ id: 'laundry', minLevel: 1, label: 'Tiệm Giặt Sấy Tự Động' }],
+      habit: 'admireTrees',
+      habitLabel: 'Hay đứng ngắm hàng cây pastel chụp ảnh',
+      bio: 'Thích không gian dịu ngọt màu trà sữa, sẵn sàng chi khá cho phòng có nội thất Lv.2+.',
+      hireable: true,
+    },
+    {
+      spriteId: 'foodCritic',
+      name: 'Chú Hải',
+      handle: '@hai.foodie',
+      job: 'Nhà phê bình ẩm thực',
+      tier: 2,
+      tierKey: 'middle',
+      tierLabel: 'Trung Lưu',
+      maxBudgetPerHour: 460,
+      incomePerHour: 460,
+      rentBonusPerCycle: 24,
+      minFurnitureLevel: 2,
+      requiredFacilities: [{ id: 'laundry', minLevel: 1, label: 'Tiệm Giặt Sấy Tự Động' }],
+      habit: 'visitCafe',
+      habitLabel: 'Ngày nào cũng ghé Khu Ăn Uống chấm điểm món',
+      bio: 'Sành ăn và lịch thiệp, thích căn phòng tiện nghi Lv.2+ có tiệm giặt ủi giữ áo sơ mi phẳng phiu.',
+      hireable: true,
     },
 
-    // --- HẠNG 3: KHÁCH THUÊ CAO CẤP (Tiện ích T0 Lv.3) ---
+    // ------------------------------------------------------------------------
+    // NHÓM THƯỢNG LƯU / VIP (Tier 3) — Ngân sách rất cao (1.050 – 1.450 xu/giờ)
+    // Khó tính: Đòi hỏi có Phòng Gym (Lv.5), Khu Ăn Uống (Lv.3) & Nội thất Lv.3
+    // ------------------------------------------------------------------------
     {
-      spriteId: 'lady',
-      name: 'Thảo Nhi',
-      handle: '@nhi.bloom',
-      job: 'Nhà thiết kế hoa',
+      spriteId: 'vipBusinessman',
+      name: 'Đức Anh',
+      handle: '@ducanh.vip',
+      job: 'Doanh nhân VIP',
       tier: 3,
-      tierLabel: 'Cao cấp',
-      incomePerHour: 215,
-      rentBonusPerCycle: 30,
-      requiredFacility: { id: 'cafe', minLevel: 3, label: 'Quán Cà Phê Lv.3' },
-      bio: 'Ưa phong cách thanh lịch, yêu ban công tràn ngập hoa và quán cà phê bánh ngọt chuẩn gu.',
-      favoriteRoomSpot: 'balcony',
-      favoriteShop: 'cafe',
+      tierKey: 'vip',
+      tierLabel: 'Thượng Lưu · VIP',
+      maxBudgetPerHour: 1450,
+      incomePerHour: 1450,
+      rentBonusPerCycle: 58,
+      minFurnitureLevel: 3,
+      requiredFacilities: [
+        { id: 'gym', minLevel: 1, label: 'Phòng Tập Gym & Yoga' },
+        { id: 'cafe', minLevel: 1, label: 'Khu Ăn Uống & Cà Phê' },
+      ],
+      habit: 'jogToGym',
+      habitLabel: 'Sáng chạy bộ tới Phòng Gym, chiều ghé Cà Phê',
+      bio: 'Doanh nhân thành đạt, ngân sách thuê cực thoáng nhưng chỉ chọn căn hộ nội thất đỉnh cao Lv.3.',
+      hireable: true,
+    },
+    {
+      spriteId: 'artist',
+      name: 'Hà My',
+      handle: '@hamy.atelier',
+      job: 'Họa sĩ nổi tiếng',
+      tier: 3,
+      tierKey: 'vip',
+      tierLabel: 'Thượng Lưu · VIP',
+      maxBudgetPerHour: 1150,
+      incomePerHour: 1150,
+      rentBonusPerCycle: 44,
+      minFurnitureLevel: 3,
+      requiredFacilities: [
+        { id: 'gym', minLevel: 1, label: 'Phòng Tập Gym & Yoga' },
+        { id: 'cafe', minLevel: 1, label: 'Khu Ăn Uống & Cà Phê' },
+      ],
+      habit: 'admireTrees',
+      habitLabel: 'Hay ngắm cây ngoài phố lấy cảm hứng & ghé Cà Phê',
+      bio: 'Tranh triển lãm bán chạy quốc tế, đòi hỏi nội thất nghệ thuật Lv.3 cùng tiện ích Gym & Cà Phê.',
+      hireable: true,
+    },
+    {
+      spriteId: 'gymCoach',
+      name: 'Minh Quân',
+      handle: '@quan.ptpro',
+      job: 'Huấn luyện viên Gym',
+      tier: 3,
+      tierKey: 'vip',
+      tierLabel: 'Thượng Lưu · VIP',
+      maxBudgetPerHour: 1100,
+      incomePerHour: 1100,
+      rentBonusPerCycle: 42,
+      minFurnitureLevel: 3,
+      requiredFacilities: [
+        { id: 'gym', minLevel: 1, label: 'Phòng Tập Gym & Yoga' },
+        { id: 'cafe', minLevel: 1, label: 'Khu Ăn Uống & Cà Phê' },
+      ],
+      habit: 'jogToGym',
+      habitLabel: 'Chạy bộ mỗi ngày tới Phòng Gym & Yoga',
+      bio: 'HLV cá nhân cho giới nghệ sĩ, cần Phòng Gym ngay khu phố, Khu Ăn Uống healthy và phòng Lv.3.',
+      hireable: true,
     },
     {
       spriteId: 'idol',
       name: 'Yến Vy',
       handle: '@vy.starlight',
-      job: 'Ca sĩ phòng trà',
+      job: 'Ca sĩ nổi tiếng',
       tier: 3,
-      tierLabel: 'Cao cấp',
-      incomePerHour: 242,
-      rentBonusPerCycle: 36,
-      requiredFacility: { id: 'laundry', minLevel: 3, label: 'Tiệm Giặt Ủi Lv.3' },
-      bio: 'Lịch diễn dày đặc nhưng sống rất tình cảm, sẵn sàng trả thuê cao nếu giặt ủi luôn mượt mà.',
-      favoriteRoomSpot: 'bath',
-      favoriteShop: 'laundry',
+      tierKey: 'vip',
+      tierLabel: 'Thượng Lưu · VIP',
+      maxBudgetPerHour: 1280,
+      incomePerHour: 1280,
+      rentBonusPerCycle: 50,
+      minFurnitureLevel: 3,
+      requiredFacilities: [
+        { id: 'gym', minLevel: 1, label: 'Phòng Tập Gym & Yoga' },
+        { id: 'cafe', minLevel: 1, label: 'Khu Ăn Uống & Cà Phê' },
+      ],
+      habit: 'jogToGym',
+      habitLabel: 'Hay tập Yoga ở Phòng Gym & nhâm nhi trà chiều',
+      bio: 'Lịch diễn bận rộn nên yêu cầu phòng tắm bọt & giường Luxury Lv.3 cùng Phòng Gym giữ dáng.',
+      hireable: true,
     },
     {
       spriteId: 'manager',
       name: 'Chú Thành',
-      handle: '@thanh.mentor',
-      job: 'Quản lý dự án cấp cao',
+      handle: '@thanh.director',
+      job: 'Giám đốc dự án VIP',
       tier: 3,
-      tierLabel: 'Cao cấp',
-      incomePerHour: 268,
-      rentBonusPerCycle: 42,
-      requiredFacility: { id: 'reception', minLevel: 3, label: 'Quầy Lễ Tân Lv.3' },
-      bio: 'Đĩnh đạc, thích dịch vụ lễ tân chu đáo; hễ hài lòng là thưởng thêm tiền thuê hậu hĩnh.',
-      favoriteRoomSpot: 'study',
-      favoriteShop: 'reception',
+      tierKey: 'vip',
+      tierLabel: 'Thượng Lưu · VIP',
+      maxBudgetPerHour: 1200,
+      incomePerHour: 1200,
+      rentBonusPerCycle: 48,
+      minFurnitureLevel: 3,
+      requiredFacilities: [
+        { id: 'gym', minLevel: 1, label: 'Phòng Tập Gym & Yoga' },
+        { id: 'cafe', minLevel: 1, label: 'Khu Ăn Uống & Cà Phê' },
+      ],
+      habit: 'jogToGym',
+      habitLabel: 'Sáng chạy bộ qua Phòng Gym, chiều ghé Cà Phê',
+      bio: 'Phong thái điềm đạm, sẵn sàng chi trả mức thuê Thượng Lưu cho khu phố đủ Gym, Ăn Uống & Lv.3.',
+      hireable: true,
+    },
+    {
+      spriteId: 'lady',
+      name: 'Thảo Nhi',
+      handle: '@nhi.hautefloral',
+      job: 'Giám đốc nghệ thuật hoa',
+      tier: 3,
+      tierKey: 'vip',
+      tierLabel: 'Thượng Lưu · VIP',
+      maxBudgetPerHour: 1050,
+      incomePerHour: 1050,
+      rentBonusPerCycle: 40,
+      minFurnitureLevel: 3,
+      requiredFacilities: [
+        { id: 'gym', minLevel: 1, label: 'Phòng Tập Gym & Yoga' },
+        { id: 'cafe', minLevel: 1, label: 'Khu Ăn Uống & Cà Phê' },
+      ],
+      habit: 'admireTrees',
+      habitLabel: 'Hay đứng ngắm cây hoa vỉa hè & uống trà chiều',
+      bio: 'Gu thẩm mỹ tinh tế, chỉ hài lòng với nội thất Lv.3 sang trọng kèm Phòng Gym & Khu Ăn Uống.',
+      hireable: true,
+    },
+
+    // ------------------------------------------------------------------------
+    // NHÂN VẬT CHÍNH: CHỦ NHÀ (Đủ bộ 18/18 sprites.js — không đưa vào danh sách tuyển)
+    // ------------------------------------------------------------------------
+    {
+      spriteId: 'landlord',
+      name: 'Chủ Nhà',
+      handle: '@cozy.landlord',
+      job: 'Chủ khu phố Cozy Town',
+      tier: 3,
+      tierKey: 'owner',
+      tierLabel: 'Chủ Trọ',
+      maxBudgetPerHour: 9999,
+      incomePerHour: 9999,
+      rentBonusPerCycle: 0,
+      minFurnitureLevel: 1,
+      requiredFacilities: [],
+      habit: 'admireTrees',
+      habitLabel: 'Dạo phố chăm sóc cư dân & thu tiền thuê',
+      bio: 'Người xây dựng thị trấn khu trọ ấm áp kết hợp học từ vựng mỗi ngày.',
+      hireable: false,
+      isPlayer: true,
     },
   ];
 
+  const HIREABLE_PROFILES = RESIDENT_PROFILES.filter((p) => p.hireable !== false);
   const PROFILE_MAP = new Map(RESIDENT_PROFILES.map((p) => [p.spriteId, p]));
 
   const RESIDENTS_CONFIG = {
     storageKey: 'cozy_apt_residents_v1',
-    gameMinutesPerRealSec: 7.5, // 1 giờ trong game ~ 8 giây ngoài đời -> 1 ngày trọn vẹn ~ 3.2 phút
-    walkSpeed: 76,              // Tốc độ đi bộ nhẹ nhàng của cư dân (px/s)
-    elevatorSpeed: 185,         // Tốc độ cư dân đi thang máy xuống tầng trệt (px/s)
-    feedIntervalSec: 28,        // Tự sinh 1 bài đăng Bảng Tin Phố Trọ mỗi ~28 giây
+    gameMinutesPerRealSec: 7.5, // ~3.2 phút = 1 ngày đêm trọn vẹn trong game
+    walkSpeedTiles: 1.55,       // Tốc độ đi bộ trên bản đồ 2.5D (ô/giây)
+    jogSpeedTiles: 2.55,        // Tốc độ chạy bộ tới Phòng Gym (ô/giây)
+    overBudgetTickSec: 12,      // Cứ 12 giây quá sức chi trả -> giảm dần độ hài lòng (-1♥)
+    feedIntervalSec: 28,
     maxFeedPosts: 36,
     candidatesPerRoom: 4,
   };
 
   // ==========================================================================
-  // 2. BỘ LƯU TRỮ RIÊNG (cozy_apt_residents_v1) — KHÔNG ĐỤNG KEY CŨ
+  // 2. BỘ LƯU TRỮ RIÊNG (cozy_apt_residents_v1) — BẢO TOÀN 100% LOCALSTORAGE CŨ
   // ==========================================================================
   function createDefaultResidentStorage() {
+    // Khởi tạo 3 căn nhà mở sẵn ở Lv.1 bằng nhóm Tiết Kiệm (Bé Thảo, Khánh Duy, Tuấn Kiệt)
+    // để người chơi trải nghiệm tự nhiên vòng lặp nâng nội thất -> vượt ngân sách -> giảm phụ phí hoặc đổi khách giàu hơn
     return {
-      knownRoomIds: [],
-      gameMinutes: 8 * 60 + 45, // Bắt đầu lúc 08:45 sáng nắng đẹp
+      knownLotIds: ['house_101', 'house_102', 'house_103'],
+      houseTenants: {
+        house_101: 'student',  // Bé Thảo (tối đa 150 xu/h)
+        house_102: 'cozyguy',  // Khánh Duy (tối đa 145 xu/h)
+        house_103: 'handyman', // Tuấn Kiệt (tối đa 165 xu/h)
+      },
+      // feeWaivers[lotId] = { capPerHour: number, rawRentAtWaiver: number }
+      feeWaivers: {},
+      gameMinutes: 8 * 60 + 45,
       feedPosts: [],
       unreadCount: 0,
       candidatePools: {},
@@ -206,20 +419,23 @@
   }
 
   function loadResidentStorage() {
+    const def = createDefaultResidentStorage();
     try {
       const raw = localStorage.getItem(RESIDENTS_CONFIG.storageKey);
-      if (!raw) return createDefaultResidentStorage();
-      const parsed = JSON.parse(raw);
+      if (!raw) return def;
+      const p = JSON.parse(raw);
       return {
-        knownRoomIds: Array.isArray(parsed.knownRoomIds) ? parsed.knownRoomIds : [],
-        gameMinutes: Number.isFinite(parsed.gameMinutes) ? parsed.gameMinutes : 525,
-        feedPosts: Array.isArray(parsed.feedPosts) ? parsed.feedPosts.slice(0, RESIDENTS_CONFIG.maxFeedPosts) : [],
-        unreadCount: Number.isFinite(parsed.unreadCount) ? parsed.unreadCount : 0,
-        candidatePools: parsed.candidatePools && typeof parsed.candidatePools === 'object' ? parsed.candidatePools : {},
-        moveInMap: parsed.moveInMap && typeof parsed.moveInMap === 'object' ? parsed.moveInMap : {},
+        knownLotIds: Array.isArray(p.knownLotIds) ? p.knownLotIds : def.knownLotIds,
+        houseTenants: p.houseTenants && typeof p.houseTenants === 'object' ? { ...def.houseTenants, ...p.houseTenants } : def.houseTenants,
+        feeWaivers: p.feeWaivers && typeof p.feeWaivers === 'object' ? p.feeWaivers : {},
+        gameMinutes: Number.isFinite(p.gameMinutes) ? p.gameMinutes : def.gameMinutes,
+        feedPosts: Array.isArray(p.feedPosts) ? p.feedPosts.slice(0, RESIDENTS_CONFIG.maxFeedPosts) : [],
+        unreadCount: Number.isFinite(p.unreadCount) ? p.unreadCount : 0,
+        candidatePools: p.candidatePools && typeof p.candidatePools === 'object' ? p.candidatePools : {},
+        moveInMap: p.moveInMap && typeof p.moveInMap === 'object' ? p.moveInMap : {},
       };
     } catch {
-      return createDefaultResidentStorage();
+      return def;
     }
   }
 
@@ -234,97 +450,202 @@
   }
 
   // ==========================================================================
-  // 3. TIỆN ÍCH HÌNH HỌC ĐỒNG BỘ 100% VỚI BUILDING_CONFIG
+  // 3. CẦU NỐI DỮ LIỆU 2.5D VỚI BUILDING.JS, TOWN-MAP.JS & UPGRADES.JS
   // ==========================================================================
-  function getLayout() {
-    const cfg = global.BUILDING_CONFIG?.layout || {};
-    const buildingWidth = cfg.buildingWidth || 920;
-    const elevatorWidth = cfg.elevatorWidth || 76;
-    const floorHeight = cfg.floorHeight || 176;
-    const balconyWidth = cfg.balconyWidth || 64;
-    const groundY = cfg.groundY || 0;
-    const halfW = buildingWidth / 2;
-    const halfElev = elevatorWidth / 2;
-    const wingW = halfW - halfElev;
-    return { buildingWidth, elevatorWidth, floorHeight, balconyWidth, groundY, halfW, halfElev, wingW };
+  function getLots() {
+    return global.BUILDING_CONFIG?.lotTemplates || [];
   }
 
-  function getFloorBaselineY(floorNum) {
-    const L = getLayout();
-    return L.groundY - floorNum * L.floorHeight;
+  function getTownLevel() {
+    return global.TOWN_STATE?.level || global.BuildingEngine?.getTownState?.()?.level || 1;
   }
 
-  function getRoomRect(floorNum, sideIndex) {
-    const L = getLayout();
-    const floorY = getFloorBaselineY(floorNum);
-    const x = sideIndex === 0 ? -L.halfW : L.halfElev;
-    return {
-      x,
-      y: floorY - L.floorHeight,
-      w: L.wingW,
-      h: L.floorHeight,
-      floorY,
-      balconyX: sideIndex === 0 ? -L.halfW - L.balconyWidth : L.halfW,
-    };
+  function isLotUnlocked(lot) {
+    const ts = global.TOWN_STATE || global.BuildingEngine?.getTownState?.();
+    if (!ts) return lot.unlockLevel <= 1;
+    return (Array.isArray(ts.unlockedLots) && ts.unlockedLots.includes(lot.id)) || ts.level >= lot.unlockLevel;
   }
 
-  function getFacilityRect(facId) {
-    const L = getLayout();
-    const slotMap = { reception: 0, laundry: 1, cafe: 2, courier: 3 };
-    const slot = slotMap[facId] ?? 0;
-    const slotW = L.wingW / 2;
-    let x;
-    if (slot === 0) x = -L.halfW;
-    else if (slot === 1) x = -L.halfW + slotW;
-    else if (slot === 2) x = L.halfElev;
-    else x = L.halfElev + slotW;
-    return {
-      x,
-      y: L.groundY - L.floorHeight,
-      w: slotW,
-      h: L.floorHeight,
-      floorY: L.groundY,
-    };
+  function getUnlockedLots() {
+    return getLots().filter(isLotUnlocked);
   }
 
-  function getSpotXInRoom(room, spot) {
-    const r = getRoomRect(room.floor, room.side);
-    const isLeft = room.side === 0;
-    const ratios = isLeft
-      ? { bath: 0.14, bed: 0.37, study: 0.63, kitchen: 0.86 }
-      : { kitchen: 0.14, study: 0.37, bed: 0.63, bath: 0.86 };
-
-    if (spot === 'balcony') {
-      // Đứng ngay sát cửa ban công để không lấn ra ngoài lan can
-      return isLeft ? r.x + 28 : r.x + r.w - 28;
+  function isoToWorld(gx, gy) {
+    if (global.BuildingEngine && typeof global.BuildingEngine.isoToWorld === 'function') {
+      return global.BuildingEngine.isoToWorld(gx, gy);
     }
-    return r.x + r.w * (ratios[spot] || 0.5);
+    return { x: (gx - gy) * 46, y: (gx + gy) * 23 };
   }
 
-  function getFacilityLevel(facId) {
-    const st = global.BuildingEngine?.getState?.();
-    return st?.facilities?.[facId]?.level || 1;
+  function getHouseTenantId(lotId) {
+    if (Object.prototype.hasOwnProperty.call(resData.houseTenants, lotId)) {
+      return resData.houseTenants[lotId];
+    }
+    return null;
   }
 
-  function isRequirementMet(profile) {
-    if (!profile?.requiredFacility) return true;
-    const curLv = getFacilityLevel(profile.requiredFacility.id);
-    return curLv >= profile.requiredFacility.minLevel;
+  function getHouseFurnitureLevels(lotId) {
+    const up = global.UpgradesEngine?.getState?.();
+    const furn = up?.houses?.[lotId]?.furniture;
+    if (furn) {
+      return {
+        bed: furn.bed || 1,
+        kitchen: furn.kitchen || 1,
+        study: furn.study || 1,
+        bath: furn.bath || 1,
+      };
+    }
+    return { bed: 1, kitchen: 1, study: 1, bath: 1 };
   }
 
-  function getFacilityNameVi(facId) {
-    const cfg = global.BUILDING_CONFIG?.facilities?.find((f) => f.id === facId);
-    return cfg ? cfg.name : facId;
+  function getHouseMinFurnitureLevel(lotId) {
+    const f = getHouseFurnitureLevels(lotId);
+    return Math.min(f.bed, f.kitchen, f.study, f.bath);
+  }
+
+  function getHouseAvgFurnitureLevel(lotId) {
+    const f = getHouseFurnitureLevels(lotId);
+    return (f.bed + f.kitchen + f.study + f.bath) / 4;
+  }
+
+  function isTownFacilityAvailable(facId, minLevel = 1) {
+    if (global.TOWN_MAP_CONFIG && global.TownMapEngine) {
+      const fac = global.TOWN_MAP_CONFIG.facilities.find((f) => f.id === facId);
+      if (!fac) return true;
+      if (!global.TownMapEngine.isFacilityUnlocked(fac)) return false;
+      const lv = global.TownMapEngine.getState()?.facilities?.[facId]?.level || 1;
+      return lv >= minLevel;
+    }
+    // Dự phòng nếu chưa gắn town-map.js
+    const unlockMap = { reception: 1, laundry: 2, cafe: 3, gym: 5 };
+    return getTownLevel() >= (unlockMap[facId] || 1);
+  }
+
+  function checkCandidateEligibility(profile, lotId) {
+    const missing = [];
+
+    // 1. Kiểm tra tiện ích thị trấn yêu cầu
+    for (const req of profile.requiredFacilities || []) {
+      if (!isTownFacilityAvailable(req.id, req.minLevel || 1)) {
+        missing.push(req.label);
+      }
+    }
+
+    // 2. Kiểm tra cấp độ nội thất trong phòng (Lv.2+ cho Trung Lưu, Lv.3 cho Thượng Lưu/VIP)
+    const minNeeded = profile.minFurnitureLevel || 1;
+    if (minNeeded >= 2 && lotId) {
+      const f = getHouseFurnitureLevels(lotId);
+      const countAtLevel = [f.bed, f.kitchen, f.study, f.bath].filter((lv) => lv >= minNeeded).length;
+      // Trung Lưu cần ít nhất 2 món đạt Lv.2+, Thượng Lưu/VIP khó tính đòi hỏi tất cả 4 món đạt Lv.3
+      const requiredCount = minNeeded >= 3 ? 4 : 2;
+      if (countAtLevel < requiredCount) {
+        missing.push(
+          minNeeded >= 3
+            ? `Nội thất phòng Lv.3 (${countAtLevel}/4 món)`
+            : `Nội thất Lv.2+ (${countAtLevel}/2 món)`
+        );
+      }
+    }
+
+    return {
+      ok: missing.length === 0,
+      missing,
+    };
+  }
+
+  // Giá thuê niêm yết của căn nhà (xu/giờ) dựa trên nội thất + tiện ích
+  function getRawHouseRentPerHour(lotId) {
+    if (global.UpgradesEngine && typeof global.UpgradesEngine.getHouseRentPerHour === 'function') {
+      return global.UpgradesEngine.getHouseRentPerHour(lotId);
+    }
+    const f = getHouseFurnitureLevels(lotId);
+    const base = 40 + (f.bed + f.kitchen + f.study + f.bath) * 20;
+    const boost = global.TownMapEngine?.getTotalRentBoostPct?.() || 0;
+    return Math.round(base * (1 + boost / 100));
+  }
+
+  /**
+   * Kiểm tra cơ chế "Giá thuê vượt quá khả năng chi trả" cho 1 căn nhà
+   */
+  function getBudgetStatus(lotId) {
+    const tenantId = getHouseTenantId(lotId);
+    const profile = tenantId ? PROFILE_MAP.get(tenantId) : null;
+    const rawRent = getRawHouseRentPerHour(lotId);
+
+    if (!profile) {
+      return {
+        hasTenant: false,
+        rawRent,
+        effectiveRent: 0,
+        maxBudget: 0,
+        overBudget: false,
+        waiverActive: false,
+      };
+    }
+
+    const waiver = resData.feeWaivers[lotId];
+    // Nếu chủ nhà đã bấm "Giảm bớt phụ phí giữ khách" ở mức giá hiện tại -> giữ giá đúng bằng ngân sách tối đa
+    const waiverValid = Boolean(waiver && rawRent <= waiver.rawRentAtWaiver && waiver.tenantId === tenantId);
+    const effectiveRent = waiverValid ? Math.min(rawRent, profile.maxBudgetPerHour) : rawRent;
+    const overBudget = effectiveRent > profile.maxBudgetPerHour;
+
+    return {
+      hasTenant: true,
+      profile,
+      rawRent,
+      effectiveRent,
+      maxBudget: profile.maxBudgetPerHour,
+      overBudget,
+      waiverActive: waiverValid,
+      excess: Math.max(0, effectiveRent - profile.maxBudgetPerHour),
+    };
+  }
+
+  function waiveExtraFees(lotId) {
+    const status = getBudgetStatus(lotId);
+    if (!status.hasTenant || !status.profile) return false;
+
+    resData.feeWaivers[lotId] = {
+      tenantId: status.profile.spriteId,
+      capPerHour: status.profile.maxBudgetPerHour,
+      rawRentAtWaiver: status.rawRent,
+      at: Date.now(),
+    };
+    saveResidentStorage();
+
+    // Cộng lại +2♥ cảm ơn chủ nhà tốt bụng giảm phụ phí
+    const cur = global.CozyBridge?.getState?.();
+    if (cur) {
+      global.CozyBridge.updateState({ hearts: cur.hearts + 2 });
+    }
+
+    publishFeedPost({
+      spriteId: status.profile.spriteId,
+      roomId: getLotCode(lotId),
+      mood: 'praise',
+      text: `Thương chủ nhà quá trời! Biết mình còn eo hẹp nên đã giảm phụ phí giữ nguyên ${status.profile.maxBudgetPerHour} xu/h cho ${getLotCode(lotId)}. Mãi ủng hộ khu trọ này! 💖🏡`,
+    });
+
+    global.CozyBridge?.toast(
+      `Đã giảm phụ phí giữ ${status.profile.name} ở mức ${status.profile.maxBudgetPerHour} xu/h (+2♥)!`,
+      'sage'
+    );
+    refreshHouseCardTenantSection();
+    return true;
+  }
+
+  function getLotCode(lotId) {
+    const lot = getLots().find((l) => l.id === lotId);
+    return lot ? lot.code : lotId;
   }
 
   // ==========================================================================
-  // 4. HỆ THỐNG LỊCH TRÌNH SINH HOẠT THEO KHUNG GIỜ & ICON CẢM XÚC
+  // 4. LỊCH TRÌNH & THÓI QUEN SINH HOẠT TRÊN BẢN ĐỒ 2.5D (CHẠY BỘ GYM, GHÉ QUÁN, NGẮM CÂY)
   // ==========================================================================
-  // Map<roomId, ActorState>
-  const scheduledActors = new Map();
-  const prevRentStacks = new Map();
-  let lastBuildingSnapshot = null;
-  let feedTimer = 12;
+  const scheduledActors = new Map(); // Map<lotId, Actor25D>
+  const overBudgetNotified = new Set();
+  let overBudgetHeartTimer = 0;
+  let feedTimer = 14;
   let clockSaveTimer = 0;
   let animClock = 0;
 
@@ -336,237 +657,286 @@
     const mm = String(minute).padStart(2, '0');
     let period = 'Sáng';
     let icon = '☀';
-    if (hour >= 22 || hour < 5) {
-      period = 'Đêm';
-      icon = '🌙';
-    } else if (hour < 11) {
-      period = 'Sáng';
-      icon = '☀';
-    } else if (hour < 14) {
-      period = 'Trưa';
-      icon = '🌤';
-    } else if (hour < 18) {
-      period = 'Chiều';
-      icon = '⛅';
-    } else {
-      period = 'Tối';
-      icon = '🌆';
-    }
+    if (hour >= 22 || hour < 5) { period = 'Đêm'; icon = '🌙'; }
+    else if (hour < 11) { period = 'Sáng'; icon = '☀'; }
+    else if (hour < 14) { period = 'Trưa'; icon = '🌤'; }
+    else if (hour < 18) { period = 'Chiều'; icon = '⛅'; }
+    else { period = 'Tối'; icon = '🌆'; }
     return { hour, minute, text: `${hh}:${mm}`, period, icon };
   }
 
-  function pickActivityGoal(room, profile) {
-    const { hour } = getTimeInfo();
-    const happy = isRequirementMet(profile);
-    const jitter = (Math.random() - 0.5) * 24;
+  function getLotDoorPoint(lot) {
+    const midX = lot.gx + lot.w * 0.5;
+    return lot.doorSide === 'north'
+      ? { gx: midX, gy: lot.gy - 0.6 }
+      : { gx: midX, gy: lot.gy + lot.d + 0.6 };
+  }
 
-    // 22:00 - 06:00: Ngủ ngon trên giường
-    if (hour >= 22 || hour < 6) {
+  function getHouseSpot(lot, spot) {
+    switch (spot) {
+      case 'bed':     return { gx: lot.gx + 0.85, gy: lot.gy + 0.72 };
+      case 'study':   return { gx: lot.gx + 2.25, gy: lot.gy + 0.92 };
+      case 'kitchen': return { gx: lot.gx + lot.w - 0.65, gy: lot.gy + 1.85 };
+      case 'bath':    return { gx: lot.gx + 0.58, gy: lot.gy + lot.d - 0.72 };
+      default:        return { gx: lot.gx + lot.w * 0.5, gy: lot.gy + lot.d * 0.56 };
+    }
+  }
+
+  function getFacilitySidewalkSpot(facId) {
+    const facs = global.TOWN_MAP_CONFIG?.facilities || [];
+    const f = facs.find((item) => item.id === facId);
+    if (f) {
+      const gx = f.walkwaySide === 'east' ? f.gx + f.w + 0.72 : f.gx - 0.72;
+      const gy = f.gy + f.d * 0.55;
+      return { gx, gy };
+    }
+    const fallback = {
+      reception: { gx: 12.9, gy: 1.35 },
+      laundry:   { gx: 12.9, gy: 15.1 },
+      cafe:      { gx: 15.65, gy: 1.35 },
+      gym:       { gx: 15.65, gy: 15.1 },
+    };
+    return fallback[facId] || { gx: 12.9, gy: 6.8 };
+  }
+
+  function pickSidewalkTreeSpot() {
+    const spots = global.TOWN_MAP_CONFIG?.sidewalkTreeSpots;
+    if (Array.isArray(spots) && spots.length) {
+      // Chọn các cây dọc đại lộ trung tâm (gy ~ 6.08 hoặc 10.12) để cư dân đứng trên vỉa hè ngắm cây
+      const avenueTrees = spots.filter((s) => Math.abs(s.gy - 6.08) < 0.3 || Math.abs(s.gy - 10.12) < 0.3);
+      const list = avenueTrees.length ? avenueTrees : spots;
+      const pick = list[Math.floor(Math.random() * list.length)];
       return {
-        floor: room.floor,
-        x: getSpotXInRoom(room, 'bed'),
+        gx: pick.gx,
+        gy: pick.gy < 8 ? 6.72 : 9.45,
+      };
+    }
+    return { gx: 4.5 + Math.random() * 7, gy: 6.75 };
+  }
+
+  /**
+   * Tạo lộ trình 2.5D tự nhiên theo đường phố & vỉa hè (không đi xuyên qua các nhà khác)
+   */
+  function buildTownWaypoints(actor, destGx, destGy, homeLot, isInsideHomeDest) {
+    const waypoints = [];
+    const curInside =
+      actor.gx >= homeLot.gx &&
+      actor.gx <= homeLot.gx + homeLot.w &&
+      actor.gy >= homeLot.gy &&
+      actor.gy <= homeLot.gy + homeLot.d;
+
+    const door = getLotDoorPoint(homeLot);
+    const homeSidewalkY = homeLot.doorSide === 'north' ? 9.42 : 6.78;
+    const destSidewalkY = destGy < 8.1 ? 6.78 : 9.42;
+
+    if (curInside && !isInsideHomeDest) {
+      waypoints.push({ gx: door.gx, gy: door.gy });
+      waypoints.push({ gx: door.gx, gy: homeSidewalkY });
+    }
+
+    if (!isInsideHomeDest) {
+      // Nếu cần sang khu Đông/Tây qua ngã tư hoặc đi lên/xuống đường nhánh
+      const needCrossRoadBranch = Math.abs(destGy - 6.78) > 1.2 && Math.abs(destGy - 9.42) > 1.2;
+      if (needCrossRoadBranch) {
+        const branchX = destGx > 14.3 ? 15.55 : 13.05;
+        waypoints.push({ gx: branchX, gy: homeSidewalkY });
+        waypoints.push({ gx: branchX, gy: destGy });
+      } else {
+        if (Math.abs(destSidewalkY - homeSidewalkY) > 0.5) {
+          waypoints.push({ gx: 13.05, gy: homeSidewalkY });
+          waypoints.push({ gx: 13.05, gy: destSidewalkY });
+        }
+      }
+      waypoints.push({ gx: destGx, gy: destGy });
+      return waypoints;
+    }
+
+    // Đích nằm bên trong nhà
+    if (!curInside) {
+      const curBranch = Math.abs(actor.gy - 6.78) > 1.4 && Math.abs(actor.gy - 9.42) > 1.4;
+      if (curBranch) {
+        const branchX = actor.gx > 14.3 ? 15.55 : 13.05;
+        waypoints.push({ gx: branchX, gy: homeSidewalkY });
+      }
+      waypoints.push({ gx: door.gx, gy: homeSidewalkY });
+      waypoints.push({ gx: door.gx, gy: door.gy });
+    }
+    waypoints.push({ gx: destGx, gy: destGy });
+    return waypoints;
+  }
+
+  function pickHabitGoal(lot, profile) {
+    const { hour } = getTimeInfo();
+
+    // 22:00 – 06:00: Về giường ngủ ngon
+    if (hour >= 22 || hour < 6) {
+      const p = getHouseSpot(lot, 'bed');
+      return {
+        ...p,
+        insideHome: true,
         pose: 'sleep',
         icon: '💤',
+        jogging: false,
         label: 'Đang ngủ ngon trên giường',
-        duration: 10 + Math.random() * 6,
+        duration: 9 + Math.random() * 6,
       };
     }
 
-    // 06:00 - 09:00: Sáng sớm (tắm rửa, nấu bữa sáng, hoặc xuống quán cà phê T0)
-    if (hour >= 6 && hour < 9) {
-      const r = Math.random();
-      if (r < 0.36) {
-        const shop = getFacilityRect('cafe');
+    // 55% thời gian ban ngày thực hiện THÓI QUEN ĐẶC TRƯNG ngoài bản đồ thị trấn
+    if (Math.random() < 0.58) {
+      const habit = profile.habit || 'admireTrees';
+
+      if (habit === 'jogToGym') {
+        if (isTownFacilityAvailable('gym', 1)) {
+          const gymPt = getFacilitySidewalkSpot('gym');
+          return {
+            ...gymPt,
+            insideHome: false,
+            pose: 'idle',
+            icon: '🏋️',
+            jogging: true,
+            label: 'Chạy bộ tới Phòng Tập Gym & Yoga',
+            duration: 7 + Math.random() * 5,
+          };
+        }
+        // Nếu Gym chưa mở, chạy bộ rèn luyện dọc đại lộ
         return {
-          floor: 0,
-          x: shop.x + shop.w * (0.35 + Math.random() * 0.42),
+          gx: 2.0 + Math.random() * 10,
+          gy: Math.random() < 0.5 ? 6.78 : 9.42,
+          insideHome: false,
           pose: 'idle',
-          icon: '☕',
-          label: 'Xuống quán cà phê tầng trệt mua bữa sáng',
+          icon: '🏃',
+          jogging: true,
+          label: 'Đang chạy bộ rèn thể lực dọc vỉa hè',
+          duration: 4 + Math.random() * 3,
+        };
+      }
+
+      if (habit === 'visitCafe') {
+        const targetFac = isTownFacilityAvailable('cafe', 1) ? 'cafe' : 'reception';
+        const pt = getFacilitySidewalkSpot(targetFac);
+        return {
+          ...pt,
+          insideHome: false,
+          pose: 'idle',
+          icon: targetFac === 'cafe' ? '☕' : '🥐',
+          jogging: false,
+          label: targetFac === 'cafe'
+            ? 'Đang ghé Khu Ăn Uống & Cà Phê thưởng thức đồ uống'
+            : 'Ghé góc ăn sáng bình dân gần Quầy Lễ Tân',
           duration: 8 + Math.random() * 5,
         };
       }
-      if (r < 0.68) {
+
+      if (habit === 'visitLaundry') {
+        const targetFac = isTownFacilityAvailable('laundry', 1) ? 'laundry' : 'reception';
+        const pt = getFacilitySidewalkSpot(targetFac);
         return {
-          floor: room.floor,
-          x: getSpotXInRoom(room, 'kitchen') + jitter * 0.4,
+          ...pt,
+          insideHome: false,
           pose: 'idle',
-          icon: '🍳',
-          label: 'Đang chuẩn bị bữa sáng ở góc bếp',
+          icon: targetFac === 'laundry' ? '🫧' : '📦',
+          jogging: false,
+          label: targetFac === 'laundry'
+            ? 'Đang ghé Tiệm Giặt Sấy Tự Động lấy đồ thơm tho'
+            : 'Đi dạo ghé Quầy Lễ Tân & Trạm Giao Hàng',
           duration: 7 + Math.random() * 5,
         };
       }
-      return {
-        floor: room.floor,
-        x: getSpotXInRoom(room, 'bath'),
-        pose: 'idle',
-        icon: '🛁',
-        label: 'Đang vệ sinh buổi sáng',
-        duration: 6 + Math.random() * 4,
-      };
-    }
 
-    // 09:00 - 12:00: Làm việc / học tập / xuống nhận bưu kiện hoặc giặt đồ
-    if (hour >= 9 && hour < 12) {
-      const r = Math.random();
-      if (r < 0.34) {
-        const targetShop = Math.random() < 0.5 ? 'courier' : 'laundry';
-        const shop = getFacilityRect(targetShop);
+      if (habit === 'visitReception') {
+        const pt = getFacilitySidewalkSpot('reception');
         return {
-          floor: 0,
-          x: shop.x + shop.w * (0.28 + Math.random() * 0.44),
+          ...pt,
+          insideHome: false,
           pose: 'idle',
-          icon: targetShop === 'courier' ? '📦' : '🫧',
-          label: targetShop === 'courier' ? 'Xuống trạm chuyển phát nhận bưu kiện' : 'Xuống tầng trệt giặt đồ',
-          duration: 8 + Math.random() * 5,
-        };
-      }
-      const spot = Math.random() < 0.65 ? (profile.favoriteRoomSpot || 'study') : 'study';
-      return {
-        floor: room.floor,
-        x: getSpotXInRoom(room, spot) + jitter * 0.35,
-        pose: spot === 'study' ? 'sit' : 'idle',
-        icon: happy ? (spot === 'balcony' ? '🪴' : '📖') : '💭',
-        label: spot === 'balcony' ? 'Đang chăm cây ngoài ban công' : 'Đang làm việc & đọc sách tại bàn',
-        duration: 8 + Math.random() * 6,
-      };
-    }
-
-    // 12:00 - 14:00: Bữa trưa & nghỉ trưa
-    if (hour >= 12 && hour < 14) {
-      const r = Math.random();
-      if (r < 0.45) {
-        const shop = getFacilityRect('cafe');
-        return {
-          floor: 0,
-          x: shop.x + shop.w * (0.4 + Math.random() * 0.38),
-          pose: 'sit',
-          icon: '🥐',
-          label: 'Ăn trưa nhẹ ở quán ăn tầng trệt',
-          duration: 8 + Math.random() * 5,
-        };
-      }
-      if (r < 0.78) {
-        return {
-          floor: room.floor,
-          x: getSpotXInRoom(room, 'kitchen'),
-          pose: 'idle',
-          icon: '🍳',
-          label: 'Đang nấu bữa trưa ấm cúng',
+          icon: '📦',
+          jogging: false,
+          label: 'Ghé Quầy Lễ Tân & Trạm Giao Hàng nhận bưu kiện',
           duration: 7 + Math.random() * 4,
         };
       }
+
+      // Mặc định: admireTrees — đứng ngắm cây xanh / hoa anh đào dọc đường
+      const treePt = pickSidewalkTreeSpot();
+      const treeIcons = { pine: '🌲', sakura: '🌸', pastelCream: '🍦', flowerBush: '🌼' };
+      const curTree = global.TownMapEngine?.getTreeStyle?.() || 'pine';
       return {
-        floor: room.floor,
-        x: getSpotXInRoom(room, 'bed'),
-        pose: 'sleep',
-        icon: '💤',
-        label: 'Đang chợp mắt nghỉ trưa',
-        duration: 7 + Math.random() * 4,
+        ...treePt,
+        insideHome: false,
+        pose: 'idle',
+        icon: treeIcons[curTree] || '🌿',
+        jogging: false,
+        label: 'Đang đứng ngắm hàng cây cảnh dọc vỉa hè',
+        duration: 7 + Math.random() * 5,
       };
     }
 
-    // 14:00 - 18:00: Chiều chill — ưu tiên xuống các tiện ích tầng trệt & thư giãn ban công
-    if (hour >= 14 && hour < 18) {
-      const r = Math.random();
-      if (r < 0.48) {
-        const shops = [profile.favoriteShop || 'cafe', 'laundry', 'courier', 'reception'];
-        const chosen = shops[Math.floor(Math.random() * shops.length)];
-        const shop = getFacilityRect(chosen);
-        const iconMap = { laundry: '🫧', cafe: '☕', courier: '📦', reception: '💬' };
-        const labelMap = {
-          laundry: 'Xuống tiệm giặt ủi tầng trệt',
-          cafe: 'Thưởng thức cà phê chiều ở tầng trệt',
-          courier: 'Xuống trạm bưu kiện kiểm tra đơn hàng',
-          reception: 'Đang trò chuyện tại quầy lễ tân',
-        };
-        return {
-          floor: 0,
-          x: shop.x + shop.w * (0.26 + Math.random() * 0.48),
-          pose: chosen === 'cafe' ? 'sit' : 'idle',
-          icon: happy ? iconMap[chosen] : '💭',
-          label: labelMap[chosen],
-          duration: 8 + Math.random() * 5,
-        };
-      }
-      const spot = Math.random() < 0.5 ? 'balcony' : 'study';
-      return {
-        floor: room.floor,
-        x: getSpotXInRoom(room, spot) + jitter * 0.3,
-        pose: spot === 'study' ? 'sit' : 'idle',
-        icon: spot === 'balcony' ? '🌸' : '🎵',
-        label: spot === 'balcony' ? 'Hóng gió chiều ngoài ban công' : 'Đang nghe nhạc thư giãn trong phòng',
-        duration: 8 + Math.random() * 5,
-      };
-    }
-
-    // 18:00 - 22:00: Tối ấm áp trong căn hộ
-    const eveningSpots = [
-      { spot: 'kitchen', pose: 'idle', icon: '🍳', label: 'Đang nấu bữa tối thơm lừng' },
-      { spot: 'bath', pose: 'idle', icon: '🛁', label: 'Đang tắm thư giãn sau một ngày dài' },
-      { spot: 'study', pose: 'sit', icon: '📖', label: 'Đang đọc sách & viết nhật ký buổi tối' },
-      { spot: 'balcony', pose: 'idle', icon: '✨', label: 'Ngắm phố tối ngoài ban công' },
+    // 42% thời gian còn lại: sinh hoạt ấm cúng bên trong căn nhà
+    const roomActivities = [
+      { spot: 'study', pose: 'sit', icon: '📖', label: 'Đang đọc sách & làm việc tại bàn học' },
+      { spot: 'kitchen', pose: 'idle', icon: '🍳', label: 'Đang chuẩn bị bữa ăn ở góc bếp' },
+      { spot: 'bath', pose: 'idle', icon: '🛁', label: 'Đang thư giãn ở phòng tắm' },
+      { spot: 'center', pose: 'idle', icon: '✨', label: 'Đang thư giãn trong căn nhà' },
     ];
-    const pick = eveningSpots[Math.floor(Math.random() * eveningSpots.length)];
+    const pick = roomActivities[Math.floor(Math.random() * roomActivities.length)];
+    const pt = getHouseSpot(lot, pick.spot);
     return {
-      floor: room.floor,
-      x: getSpotXInRoom(room, pick.spot) + jitter * 0.25,
+      ...pt,
+      insideHome: true,
       pose: pick.pose,
-      icon: happy ? pick.icon : '💭',
+      icon: pick.icon,
+      jogging: false,
       label: pick.label,
-      duration: 8 + Math.random() * 5,
+      duration: 7 + Math.random() * 5,
     };
   }
 
-  function buildPathQueue(actor, targetFloor, targetX) {
-    const queue = [];
-    if (actor.floor !== targetFloor) {
-      // Đi tới thang máy trung tâm (x = 0) -> đi thang máy lên/xuống -> đi vào điểm đích
-      queue.push({ x: 0, y: getFloorBaselineY(actor.floor), floor: actor.floor, elevator: false });
-      queue.push({ x: 0, y: getFloorBaselineY(targetFloor), floor: targetFloor, elevator: true });
-    }
-    queue.push({ x: targetX, y: getFloorBaselineY(targetFloor), floor: targetFloor, elevator: false });
-    return queue;
-  }
-
-  function ensureActorForRoom(room) {
-    if (!room.tenantId) {
-      scheduledActors.delete(room.id);
+  function ensureActorForLot(lot) {
+    const tenantId = getHouseTenantId(lot.id);
+    if (!tenantId) {
+      scheduledActors.delete(lot.id);
       return null;
     }
-    let actor = scheduledActors.get(room.id);
-    if (!actor || actor.spriteId !== room.tenantId) {
-      const startX = getSpotXInRoom(room, 'study');
-      const profile = PROFILE_MAP.get(room.tenantId) || RESIDENT_PROFILES[0];
+
+    let actor = scheduledActors.get(lot.id);
+    if (!actor || actor.spriteId !== tenantId) {
+      const start = getHouseSpot(lot, 'center');
+      const wp = isoToWorld(start.gx, start.gy);
+      const profile = PROFILE_MAP.get(tenantId) || HIREABLE_PROFILES[0];
       actor = {
-        roomId: room.id,
-        spriteId: room.tenantId,
-        floor: room.floor,
-        x: startX,
-        y: getFloorBaselineY(room.floor),
-        facingLeft: room.side === 1,
+        lotId: lot.id,
+        roomId: lot.code,
+        spriteId: tenantId,
+        gx: start.gx,
+        gy: start.gy,
+        x: wp.x,
+        y: wp.y,
+        floor: 0,
+        inElevator: false,
+        facingLeft: false,
         pose: 'idle',
         icon: '✨',
-        activityLabel: 'Đang dọn dẹp làm quen căn hộ',
+        jogging: false,
+        activityLabel: 'Đang ổn định chỗ ở mới',
         queue: [],
-        stayTimer: 1.5 + Math.random() * 3,
-        inElevator: false,
-        iconPhase: Math.random() * Math.PI * 2,
+        stayTimer: 1.5 + Math.random() * 2.5,
+        phase: Math.random() * Math.PI * 2,
       };
-      // Đặt mục tiêu sinh hoạt đầu tiên theo đúng khung giờ hiện tại
-      const firstGoal = pickActivityGoal(room, profile);
+      const firstGoal = pickHabitGoal(lot, profile);
       actor.pendingGoal = firstGoal;
-      actor.queue = buildPathQueue(actor, firstGoal.floor, firstGoal.x);
-      scheduledActors.set(room.id, actor);
+      actor.jogging = Boolean(firstGoal.jogging);
+      actor.queue = buildTownWaypoints(actor, firstGoal.gx, firstGoal.gy, lot, firstGoal.insideHome);
+      scheduledActors.set(lot.id, actor);
     }
     return actor;
   }
 
   function updateResidents(dt) {
-    const st = global.BuildingEngine?.getState?.();
-    if (!st || !Array.isArray(st.rooms)) return;
+    const unlockedLots = getUnlockedLots();
+    if (!unlockedLots.length) return;
 
-    // 1. Tiến đồng hồ khung giờ trong game
+    // 1. Đồng hồ khung giờ trong game
     resData.gameMinutes = (resData.gameMinutes + dt * RESIDENTS_CONFIG.gameMinutesPerRealSec) % 1440;
     clockSaveTimer += dt;
     if (clockSaveTimer >= 6) {
@@ -575,230 +945,365 @@
     }
     updateClockPill();
 
-    // 2. Phát hiện tầng mới xây để để trống phòng cho Chủ nhà tự tuyển ứng viên
-    let buildingDirty = false;
-    if (resData.knownRoomIds.length === 0) {
-      // Lần đầu tiên gắn residents.js: ghi nhận các phòng sẵn có để bảo toàn cư dân cũ
-      resData.knownRoomIds = st.rooms.map((r) => r.id);
-      saveResidentStorage();
-    } else {
-      for (const room of st.rooms) {
-        if (!resData.knownRoomIds.includes(room.id)) {
-          resData.knownRoomIds.push(room.id);
-          // Phòng mới xây ở tầng mới sẽ mở trống sẵn để người chơi tự chọn khách thuê!
-          room.tenantId = null;
-          room.pendingRent = 0;
-          room.pendingStacks = 0;
-          room.rentTimer = 0;
-          buildingDirty = true;
-          saveResidentStorage();
+    // 2. Phát hiện lô nhà mới tháo rào chắn -> để trống sẵn cho Chủ nhà tự tuyển ứng viên
+    for (const lot of unlockedLots) {
+      if (!resData.knownLotIds.includes(lot.id)) {
+        resData.knownLotIds.push(lot.id);
+        if (!Object.prototype.hasOwnProperty.call(resData.houseTenants, lot.id)) {
+          resData.houseTenants[lot.id] = null; // Phòng mới mở trống để tuyển ứng viên
         }
+        saveResidentStorage();
       }
     }
 
-    // 3. Đồng bộ tiền thuê & cập nhật lộ trình từng cư dân
-    const activeIds = new Set();
-    for (const room of st.rooms) {
-      activeIds.add(room.id);
+    // 3. Cập nhật vị trí 2.5D & kiểm tra quá sức chi trả cho từng nhà
+    let anyOverBudget = false;
+    const activeLotIds = new Set();
 
-      // Phòng trống không sinh tiền thuê
-      if (!room.tenantId) {
-        if (room.pendingRent > 0 || room.pendingStacks > 0 || room.rentTimer > 0) {
-          room.pendingRent = 0;
-          room.pendingStacks = 0;
-          room.rentTimer = 0;
+    for (const lot of unlockedLots) {
+      activeLotIds.add(lot.id);
+      const tenantId = getHouseTenantId(lot.id);
+
+      // Phòng trống: giữ tiền thuê chờ thu = 0
+      if (!tenantId) {
+        const upHouse = global.UpgradesEngine?.getState?.()?.houses?.[lot.id];
+        if (upHouse && (upHouse.pendingRent > 0 || upHouse.pendingStacks > 0)) {
+          upHouse.pendingRent = 0;
+          upHouse.pendingStacks = 0;
+          upHouse.rentTimer = 0;
         }
-        prevRentStacks.set(room.id, 0);
-        scheduledActors.delete(room.id);
+        scheduledActors.delete(lot.id);
+        overBudgetNotified.delete(lot.id);
         continue;
       }
 
-      const profile = PROFILE_MAP.get(room.tenantId);
-      // Cộng thưởng tiền thuê theo Mức thu nhập/giờ của cư dân mỗi khi phòng sinh 1 chu kỳ thuê mới
-      const prevSt = prevRentStacks.get(room.id) ?? room.pendingStacks;
-      if (room.pendingStacks > prevSt && profile) {
-        const diff = room.pendingStacks - prevSt;
-        const mult = isRequirementMet(profile) ? 1 : 0.65;
-        const extra = Math.round((profile.rentBonusPerCycle || 0) * mult * diff);
-        if (extra > 0) {
-          room.pendingRent += extra;
-          buildingDirty = true;
-        }
-      }
-      prevRentStacks.set(room.id, room.pendingStacks);
+      const profile = PROFILE_MAP.get(tenantId);
+      const budget = getBudgetStatus(lot.id);
 
-      const actor = ensureActorForRoom(room);
+      if (budget.overBudget) {
+        anyOverBudget = true;
+        if (!overBudgetNotified.has(lot.id)) {
+          overBudgetNotified.add(lot.id);
+          global.CozyBridge?.toast(
+            `💸 Giá thuê ${lot.code} (${budget.effectiveRent} xu/h) đang vượt ngân sách của ${profile.name} (tối đa ${budget.maxBudget} xu/h)!`,
+            'peach'
+          );
+          publishFeedPost({
+            spriteId: profile.spriteId,
+            roomId: lot.code,
+            mood: 'feedback',
+            text: `Phòng ${lot.code} nâng cấp đẹp lung linh thật, nhưng giá thuê ${budget.effectiveRent} xu/h đang vượt quá ngân sách ${budget.maxBudget} xu/h của mình rồi chủ nhà ơi 💸😅`,
+          });
+          refreshHouseCardTenantSection();
+        }
+      } else {
+        overBudgetNotified.delete(lot.id);
+      }
+
+      const actor = ensureActorForLot(lot);
       if (!actor || !profile) continue;
 
       if (actor.queue.length > 0) {
         const wp = actor.queue[0];
-        const dx = wp.x - actor.x;
-        const dy = wp.y - actor.y;
+        const dx = wp.gx - actor.gx;
+        const dy = wp.gy - actor.gy;
         const dist = Math.hypot(dx, dy);
-        const speed = wp.elevator ? RESIDENTS_CONFIG.elevatorSpeed : RESIDENTS_CONFIG.walkSpeed;
-        actor.inElevator = Boolean(wp.elevator);
+        const spd = actor.jogging ? RESIDENTS_CONFIG.jogSpeedTiles : RESIDENTS_CONFIG.walkSpeedTiles;
 
-        if (dist <= speed * dt + 1.5) {
-          actor.x = wp.x;
-          actor.y = wp.y;
-          actor.floor = wp.floor;
+        if (dist <= spd * dt + 0.05) {
+          actor.gx = wp.gx;
+          actor.gy = wp.gy;
           actor.queue.shift();
           if (actor.queue.length === 0 && actor.pendingGoal) {
             actor.pose = actor.pendingGoal.pose;
             actor.icon = actor.pendingGoal.icon;
             actor.activityLabel = actor.pendingGoal.label;
             actor.stayTimer = actor.pendingGoal.duration;
-            actor.inElevator = false;
+            actor.jogging = false;
           }
         } else {
-          actor.x += (dx / dist) * speed * dt;
-          actor.y += (dy / dist) * speed * dt;
-          if (Math.abs(dx) > 1.5) actor.facingLeft = dx < 0;
-          actor.pose = wp.elevator ? 'idle' : 'walk';
-          actor.icon = wp.elevator ? '🛗' : (actor.pendingGoal?.icon || '🚶');
+          const prevW = isoToWorld(actor.gx, actor.gy);
+          actor.gx += (dx / dist) * spd * dt;
+          actor.gy += (dy / dist) * spd * dt;
+          const nextW = isoToWorld(actor.gx, actor.gy);
+          if (Math.abs(nextW.x - prevW.x) > 0.05) actor.facingLeft = nextW.x < prevW.x;
+          actor.pose = 'walk';
+          actor.icon = actor.jogging ? '🏃' : (actor.pendingGoal?.icon || '🚶');
         }
       } else {
         actor.stayTimer -= dt;
         if (actor.stayTimer <= 0) {
-          const nextGoal = pickActivityGoal(room, profile);
+          const nextGoal = pickHabitGoal(lot, profile);
           actor.pendingGoal = nextGoal;
-          actor.queue = buildPathQueue(actor, nextGoal.floor, nextGoal.x);
+          actor.jogging = Boolean(nextGoal.jogging);
+          actor.queue = buildTownWaypoints(actor, nextGoal.gx, nextGoal.gy, lot, nextGoal.insideHome);
         }
       }
+
+      const curW = isoToWorld(actor.gx, actor.gy);
+      actor.x = curW.x;
+      actor.y = curW.y;
     }
 
-    // Dọn actor thừa nếu có
     for (const id of scheduledActors.keys()) {
-      if (!activeIds.has(id)) scheduledActors.delete(id);
+      if (!activeLotIds.has(id)) scheduledActors.delete(id);
     }
 
-    if (buildingDirty) {
-      global.BuildingEngine?.save?.();
+    // 4. Giảm dần độ hài lòng khi có cư dân bị quá sức chi trả
+    if (anyOverBudget) {
+      overBudgetHeartTimer += dt;
+      if (overBudgetHeartTimer >= RESIDENTS_CONFIG.overBudgetTickSec) {
+        overBudgetHeartTimer = 0;
+        const bridge = global.CozyBridge?.getState?.();
+        if (bridge && bridge.hearts > 15) {
+          global.CozyBridge.updateState({ hearts: Math.max(15, bridge.hearts - 1) });
+        }
+      }
+    } else {
+      overBudgetHeartTimer = 0;
     }
 
-    // 4. Kiểm tra nâng cấp phòng/tiện ích để tự đăng bình luận phản hồi ngay lên Bảng Tin Phố Trọ
-    detectUpgradesAndReact(st);
-
-    // 5. Định kỳ sinh bình luận đời thường mới trên Bảng Tin Phố Trọ
+    // 5. Định kỳ đăng tin đời thường lên Bảng Tin Phố Trọ
     feedTimer -= dt;
     if (feedTimer <= 0) {
       feedTimer = RESIDENTS_CONFIG.feedIntervalSec + Math.random() * 14;
-      generateContextualPost(st, false);
+      generateContextualPost(false);
     }
   }
 
   // ==========================================================================
-  // 5. VẼ CƯ DÂN & ICON CẢM XÚC NHỎ XINH (TUYỆT ĐỐI KHÔNG VẼ CHỮ TRÊN CANVAS)
+  // 5. VẼ CƯ DÂN 2.5D, ICON CẢM XÚC & BONG BÓNG CẢNH BÁO "💸 Quá sức chi trả!"
   // ==========================================================================
-  let origSpriteDraw = null;
+  let origGetSprite = null;
+  let emptySpriteCanvas = null;
+  let resInRender = false;
+  let resRendering = false;
+  let resSaveDepth = 0;
 
-  function drawTinyEmotionIcon(ctx, x, y, iconChar, phase) {
-    const bob = Math.sin(animClock * 2.8 + phase) * 2.6;
+  function getEmptySprite() {
+    if (!emptySpriteCanvas && typeof document !== 'undefined') {
+      emptySpriteCanvas = document.createElement('canvas');
+      emptySpriteCanvas.width = 2;
+      emptySpriteCanvas.height = 2;
+    }
+    return emptySpriteCanvas;
+  }
+
+  function drawTinyEmotionBubble(ctx, x, y, iconChar, phase) {
+    const bob = Math.sin(animClock * 2.8 + phase) * 2.4;
     const cy = y + bob;
 
     ctx.save();
-    // Bong bóng tròn pastel nhỏ xinh, tuyệt đối không chứa chữ
     ctx.fillStyle = 'rgba(255, 253, 249, 0.94)';
     ctx.strokeStyle = '#5C4B43';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(x, cy, 12.5, 0, Math.PI * 2);
+    ctx.arc(x, cy, 11.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Chấm đuôi bong bóng nhỏ mềm
     ctx.beginPath();
-    ctx.arc(x - 3, cy + 14.5, 2.3, 0, Math.PI * 2);
+    ctx.arc(x - 2.5, cy + 13.5, 2.0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Chỉ vẽ đúng 1 biểu tượng icon cảm xúc ở tâm
-    ctx.font = '13px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    ctx.font = '12px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(iconChar || '✨', x, cy + 0.8);
+    ctx.fillText(iconChar || '✨', x, cy + 0.6);
     ctx.restore();
   }
 
-  function drawVacantRoomMarker(ctx, room) {
-    const r = getRoomRect(room.floor, room.side);
-    const cx = r.x + r.w * 0.5;
-    const cy = r.floorY - 68 + Math.sin(animClock * 2.4 + room.floor) * 2.8;
+  function drawOverBudgetWarningBubble(ctx, x, y, phase) {
+    const bob = Math.sin(animClock * 3.6 + phase) * 2.8;
+    const cy = y + bob;
+    const text = '💸 Quá sức chi trả!';
 
     ctx.save();
-    // Khung tròn nét đứt + icon chìa khóa (không chữ lơ lửng trên Canvas)
-    ctx.fillStyle = 'rgba(255, 253, 249, 0.9)';
+    ctx.font = '800 10.5px "Nunito", sans-serif';
+    const w = Math.max(114, ctx.measureText(text).width + 16);
+    const h = 23;
+
+    ctx.fillStyle = '#FBEFEF';
+    ctx.strokeStyle = '#C96868';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, cy - h / 2, w, h, 11.5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Đuôi bong bóng nhỏ
+    ctx.fillStyle = '#FBEFEF';
+    ctx.beginPath();
+    ctx.moveTo(x - 4, cy + h / 2 - 1);
+    ctx.lineTo(x, cy + h / 2 + 4.5);
+    ctx.lineTo(x + 4, cy + h / 2 - 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#963D3D';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, cy + 0.5);
+    ctx.restore();
+  }
+
+  function drawVacantHouseKey(ctx, lot) {
+    const pt = isoToWorld(lot.gx + lot.w * 0.5, lot.gy + lot.d * 0.55);
+    const cy = pt.y - 26 + Math.sin(animClock * 2.4 + lot.gx) * 2.6;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 253, 249, 0.92)';
     ctx.strokeStyle = '#9DC095';
     ctx.lineWidth = 2;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
-    ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+    ctx.arc(pt.x, cy, 17, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.font = '18px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    ctx.font = '15px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('🔑', cx, cy + 1);
+    ctx.fillText('🔑', pt.x, cy + 1);
     ctx.restore();
   }
 
-  function drawAllScheduledResidents(ctx) {
-    const st = global.BuildingEngine?.getState?.();
-    if (!st || !origSpriteDraw) return;
+  function drawResidentsOverlay(ctx) {
+    if (!origGetSprite) return;
 
-    // 1. Vẽ biểu tượng phòng trống (chỉ icon chìa khóa, không chữ)
-    for (const room of st.rooms) {
-      if (!room.tenantId) {
-        drawVacantRoomMarker(ctx, room);
+    // 1. Vẽ biểu tượng chìa khóa trên các nhà đã mở nhưng đang trống
+    for (const lot of getUnlockedLots()) {
+      if (!getHouseTenantId(lot.id)) {
+        drawVacantHouseKey(ctx, lot);
       }
     }
 
-    // 2. Vẽ toàn bộ cư dân theo lịch trình (cả ở phòng T1+ lẫn đi xuống tầng trệt T0)
-    for (const actor of scheduledActors.values()) {
-      if (!actor.spriteId) continue;
+    // 2. Sắp xếp cư dân theo chiều sâu 2.5D (gx + gy)
+    const sorted = Array.from(scheduledActors.values()).sort((a, b) => (a.gx + a.gy) - (b.gx + b.gy));
+    const dispW = global.ChibiSprites?.DISPLAY_WIDTH || 64;
+    const dispH = global.ChibiSprites?.DISPLAY_HEIGHT || 80;
+    const scale = 0.80;
+    const drawW = dispW * scale;
+    const drawH = dispH * scale;
 
+    for (const actor of sorted) {
+      const budget = getBudgetStatus(actor.lotId);
       let frame = 'idle';
       if (actor.pose === 'walk') {
-        frame = Math.floor(animClock * 5.2 + actor.iconPhase) % 2 === 0 ? 'walk1' : 'walk2';
+        const rate = actor.jogging ? 9.2 : 5.2;
+        frame = Math.floor(animClock * rate + actor.phase) % 2 === 0 ? 'walk1' : 'walk2';
       } else if (actor.pose === 'sit') {
         frame = 'sit';
       } else if (actor.pose === 'sleep') {
         frame = 'sleep';
       } else {
-        frame = Math.floor(animClock * 1.7 + actor.iconPhase) % 2 === 0 ? 'idle' : 'idle2';
+        frame = Math.floor(animClock * 1.7 + actor.phase) % 2 === 0 ? 'idle' : 'idle2';
       }
 
-      const drawY = actor.y - 8;
-      origSpriteDraw(ctx, actor.spriteId, frame, actor.x, drawY, {
-        scale: 0.96,
-        flipX: actor.facingLeft,
-      });
+      let sp = null;
+      try {
+        sp = origGetSprite(actor.spriteId, frame);
+      } catch {
+        continue;
+      }
+      if (!sp) continue;
 
-      // Vẽ icon cảm xúc nhỏ xinh trên đỉnh đầu (không chữ)
-      if (!actor.inElevator) {
-        drawTinyEmotionIcon(ctx, actor.x, drawY - 82, actor.icon, actor.iconPhase);
+      const drawX = actor.x;
+      const drawY = actor.y + 4;
+
+      if (actor.facingLeft) {
+        ctx.save();
+        ctx.translate(drawX, drawY);
+        ctx.scale(-1, 1);
+        ctx.drawImage(sp, -drawW / 2, -drawH, drawW, drawH);
+        ctx.restore();
+      } else {
+        ctx.drawImage(sp, drawX - drawW / 2, drawY - drawH, drawW, drawH);
+      }
+
+      // Hiện bong bóng cảnh báo ví tiền khi giá thuê vượt quá khả năng chi trả, ngược lại hiện icon sinh hoạt nhỏ xinh
+      if (budget.overBudget) {
+        drawOverBudgetWarningBubble(ctx, drawX, drawY - drawH - 12, actor.phase);
+      } else {
+        drawTinyEmotionBubble(ctx, drawX, drawY - drawH - 10, actor.icon, actor.phase);
       }
     }
   }
 
-  function installSpriteHook() {
-    if (!global.ChibiSprites || typeof global.ChibiSprites.draw !== 'function') return;
-    if (global.ChibiSprites._residentsHooked) return;
+  function installCanvasAndSpriteHooks() {
+    const canvas = document.getElementById('gameCanvas');
+    if (!canvas) return false;
+    const ctx = canvas.getContext('2d');
+    if (!ctx || ctx._residents25dHooked) return Boolean(ctx?._residents25dHooked);
+    ctx._residents25dHooked = true;
 
-    origSpriteDraw = global.ChibiSprites.draw;
-    global.ChibiSprites._residentsHooked = true;
+    // 1. Hook ChibiSprites.getSprite để ẩn cư dân mặc định của building.js trong khung hình render (không tạo bóng đôi)
+    if (global.ChibiSprites && typeof global.ChibiSprites.getSprite === 'function' && !global.ChibiSprites._res25dSpriteHooked) {
+      origGetSprite = global.ChibiSprites.getSprite.bind(global.ChibiSprites);
+      global.ChibiSprites._res25dSpriteHooked = true;
+      global.ChibiSprites.getSprite = function (charId, frame) {
+        if (resInRender && !resRendering && charId !== 'landlord') {
+          return getEmptySprite() || origGetSprite(charId, frame);
+        }
+        return origGetSprite(charId, frame);
+      };
+    }
 
-    global.ChibiSprites.draw = function hookedDraw(ctx, charId, frame, x, y, opts) {
-      // Nếu là Chủ nhà: vẽ toàn bộ cư dân có lịch trình trước, sau đó vẽ Chủ nhà lên trên
-      if (charId === 'landlord') {
-        drawAllScheduledResidents(ctx);
-        return origSpriteDraw.call(this, ctx, charId, frame, x, y, opts);
+    // 2. Hook ctx.setTransform / save / restore sau upgrades.js & town-map.js để vẽ cư dân theo đúng ma trận camera 2.5D
+    const prevSetTransform = ctx.setTransform.bind(ctx);
+    const prevSave = ctx.save.bind(ctx);
+    const prevRestore = ctx.restore.bind(ctx);
+
+    ctx.setTransform = function (...args) {
+      if (!resRendering) {
+        resInRender = true;
+        resSaveDepth = 0;
       }
-      // Bỏ qua lượt vẽ cư dân ngẫu nhiên mặc định của building.js (đồng thời chống lỗi nếu tenantId === null)
-      return;
+      return prevSetTransform(...args);
     };
+
+    ctx.save = function () {
+      if (resInRender && !resRendering) resSaveDepth += 1;
+      return prevSave();
+    };
+
+    ctx.restore = function () {
+      if (resInRender && !resRendering && resSaveDepth === 1) {
+        let camMatrix = null;
+        try {
+          camMatrix = ctx.getTransform();
+        } catch {
+          camMatrix = null;
+        }
+        resInRender = false;
+        resSaveDepth = 0;
+
+        // Cho phép upgrades.js (nội thất Lv.2/Lv.3 & Chủ nhà) và town-map.js (cây & 4 tiện ích) vẽ xong trước
+        const ret = prevRestore();
+
+        // Khôi phục lại đúng ma trận camera 2.5D để vẽ toàn bộ cư dân đang dạo phố / chạy bộ / trong nhà & bong bóng cảnh báo
+        if (camMatrix) {
+          resRendering = true;
+          try {
+            prevSave();
+            prevSetTransform(camMatrix);
+            drawResidentsOverlay(ctx);
+            prevRestore();
+          } finally {
+            resRendering = false;
+          }
+        }
+        return ret;
+      }
+
+      if (resInRender && !resRendering && resSaveDepth > 0) resSaveDepth -= 1;
+      return prevRestore();
+    };
+
+    return true;
   }
 
   // Vẽ ảnh chân dung 2x sắc nét cho thẻ ứng viên & avatar Bảng Tin
@@ -814,11 +1319,13 @@
     ctx.fillStyle = '#FAF6F0';
     ctx.fillRect(0, 0, c.width, c.height);
 
-    if (global.ChibiSprites && typeof global.ChibiSprites.getSprite === 'function' && spriteId) {
+    const getter = origGetSprite || global.ChibiSprites?.getSprite;
+    if (typeof getter === 'function' && spriteId) {
       try {
-        const sp = global.ChibiSprites.getSprite(spriteId, 'idle');
-        // Cắt cận phần đầu & vai (từ 128x160) để chân dung rõ nét dễ thương
-        ctx.drawImage(sp, 14, 14, 100, 100, 0, 2, c.width, c.height);
+        const sp = getter(spriteId, 'idle');
+        if (sp && sp.width > 10) {
+          ctx.drawImage(sp, 14, 14, 100, 100, 0, 2, c.width, c.height);
+        }
       } catch {
         /* ignore */
       }
@@ -827,363 +1334,204 @@
   }
 
   // ==========================================================================
-  // 6. HỆ THỐNG TUYỂN CHỌN ỨNG VIÊN & THANH LÝ HỢP ĐỒNG LỊCH SỰ
+  // 6. HỆ THỐNG TUYỂN CHỌN ỨNG VIÊN (3 NHÓM THU NHẬP) & MỜI TRẢ PHÒNG LỊCH SỰ
   // ==========================================================================
   function getOccupiedSpriteIds() {
-    const st = global.BuildingEngine?.getState?.();
-    if (!st) return new Set();
-    return new Set(st.rooms.map((r) => r.tenantId).filter(Boolean));
+    const set = new Set();
+    for (const lot of getUnlockedLots()) {
+      const tid = getHouseTenantId(lot.id);
+      if (tid) set.add(tid);
+    }
+    return set;
   }
 
-  function generateCandidatesForRoom(roomId, forceRefresh = false) {
-    if (!forceRefresh && Array.isArray(resData.candidatePools[roomId]) && resData.candidatePools[roomId].length >= 3) {
-      const valid = resData.candidatePools[roomId].filter((id) => PROFILE_MAP.has(id));
+  function generateCandidatesForHouse(lotId, forceRefresh = false) {
+    if (!forceRefresh && Array.isArray(resData.candidatePools[lotId]) && resData.candidatePools[lotId].length >= 3) {
+      const valid = resData.candidatePools[lotId].filter((id) => PROFILE_MAP.has(id) && id !== 'landlord');
       if (valid.length >= 3) return valid;
     }
 
     const occupied = getOccupiedSpriteIds();
-    const available = RESIDENT_PROFILES.filter((p) => !occupied.has(p.spriteId));
-    const pool = available.length >= 3 ? available : [...RESIDENT_PROFILES];
+    const available = HIREABLE_PROFILES.filter((p) => !occupied.has(p.spriteId));
+    const pool = available.length >= 4 ? available : [...HIREABLE_PROFILES];
 
-    const met = pool.filter((p) => isRequirementMet(p)).sort(() => Math.random() - 0.5);
-    const unmet = pool.filter((p) => !isRequirementMet(p)).sort(() => Math.random() - 0.5);
+    const eligible = pool.filter((p) => checkCandidateEligibility(p, lotId).ok).sort(() => Math.random() - 0.5);
+    const aspirational = pool.filter((p) => !checkCandidateEligibility(p, lotId).ok).sort(() => Math.random() - 0.5);
 
     const chosen = [];
-    // Bảo đảm luôn có ít nhất 2 ứng viên đủ điều kiện tiện ích hiện tại + 1-2 ứng viên hạng cao hơn để định hướng nâng cấp
-    for (const p of met.slice(0, 2)) chosen.push(p.spriteId);
-    for (const p of unmet.slice(0, 2)) {
+    // Bảo đảm luôn có ít nhất 2 ứng viên đủ điều kiện dọn vào ngay + 1-2 ứng viên hạng cao hơn để người chơi biết mục tiêu nâng cấp
+    for (const p of eligible.slice(0, 2)) chosen.push(p.spriteId);
+    for (const p of aspirational.slice(0, 2)) {
       if (chosen.length < RESIDENTS_CONFIG.candidatesPerRoom) chosen.push(p.spriteId);
     }
-    for (const p of [...met.slice(2), ...unmet.slice(2)]) {
+    for (const p of [...eligible.slice(2), ...aspirational.slice(2)]) {
       if (chosen.length < RESIDENTS_CONFIG.candidatesPerRoom) chosen.push(p.spriteId);
     }
 
-    resData.candidatePools[roomId] = chosen;
+    resData.candidatePools[lotId] = chosen;
     saveResidentStorage();
     return chosen;
   }
 
-  function hireCandidateForRoom(roomId, spriteId) {
-    const st = global.BuildingEngine?.getState?.();
-    const room = st?.rooms?.find((r) => r.id === roomId);
+  function hireCandidateForHouse(lotId, spriteId) {
+    const lot = getLots().find((l) => l.id === lotId);
     const profile = PROFILE_MAP.get(spriteId);
-    if (!room || !profile) return;
+    if (!lot || !profile || !profile.hireable) return;
 
-    if (!isRequirementMet(profile)) {
-      global.CozyBridge?.toast(
-        `${profile.name} cần ${profile.requiredFacility.label} ở tầng trệt trước khi dọn vào.`,
-        'peach'
-      );
+    const elig = checkCandidateEligibility(profile, lotId);
+    if (!elig.ok) {
+      global.CozyBridge?.toast(`${profile.name} cần thêm: ${elig.missing.join(' & ')}.`, 'peach');
       return;
     }
 
-    room.tenantId = spriteId;
-    room.rentTimer = 4;
-    room.pendingRent = Math.max(room.pendingRent, 10);
-    room.pendingStacks = Math.max(room.pendingStacks, 1);
-    prevRentStacks.set(room.id, room.pendingStacks);
-    global.BuildingEngine?.save?.();
-
-    delete resData.candidatePools[roomId];
-    resData.moveInMap[roomId] = Date.now();
+    resData.houseTenants[lotId] = spriteId;
+    delete resData.feeWaivers[lotId];
+    delete resData.candidatePools[lotId];
+    resData.moveInMap[lotId] = Date.now();
+    overBudgetNotified.delete(lotId);
     saveResidentStorage();
 
-    ensureActorForRoom(room);
+    ensureActorForLot(lot);
     closeCandidatesModal();
 
-    // Cộng nhẹ tim hài lòng chào đón cư dân mới & cập nhật thu nhập ngoại tuyến
-    const bridge = global.CozyBridge?.getState?.();
-    if (bridge) {
-      global.CozyBridge.updateState({ hearts: bridge.hearts + 3 });
+    const cur = global.CozyBridge?.getState?.();
+    if (cur) {
+      global.CozyBridge.updateState({ hearts: cur.hearts + 3 });
     }
-    syncResidentIncomeToOfflineRate();
 
-    // Đăng bài chào hàng xóm lên Bảng Tin Phố Trọ
     publishFeedPost({
       spriteId: profile.spriteId,
-      roomId: room.id,
+      roomId: lot.code,
       mood: 'praise',
-      text: `Chào cả khu trọ nha! Mình là ${profile.name} (${profile.job}), vừa nhận chìa khóa ${room.id}. Mong được làm hàng xóm vui vẻ cùng mọi người! 🏡✨`,
+      text: `Xin chào cả phố trọ! Mình là ${profile.name} (${profile.job} · nhóm ${profile.tierLabel}), vừa dọn vào ${lot.code}. Rất vui được làm hàng xóm cùng mọi người! 🏡✨`,
     });
 
-    global.CozyBridge?.toast(`Chào đón ${profile.name} chuyển vào ${room.id} (+3♥)!`, 'sage');
-    global.BuildingEngine?.openInspector?.({ type: 'room', id: room.id });
+    global.CozyBridge?.toast(`Chào đón ${profile.name} chuyển vào ${lot.code} (+3♥)!`, 'sage');
+    global.UpgradesEngine?.openHouseUpgradeCard?.(lotId);
+    refreshHouseCardTenantSection();
   }
 
-  function evictResidentPolitely(roomId) {
-    const st = global.BuildingEngine?.getState?.();
-    const room = st?.rooms?.find((r) => r.id === roomId);
-    if (!room || !room.tenantId) return;
+  function evictResidentPolitely(lotId) {
+    const lot = getLots().find((l) => l.id === lotId);
+    const oldId = getHouseTenantId(lotId);
+    if (!lot || !oldId) return;
 
-    const oldProfile = PROFILE_MAP.get(room.tenantId);
+    const oldProfile = PROFILE_MAP.get(oldId);
     const oldName = oldProfile ? oldProfile.name : 'Cư dân';
 
     if (oldProfile) {
       publishFeedPost({
         spriteId: oldProfile.spriteId,
-        roomId: room.id,
+        roomId: lot.code,
         mood: 'life',
-        text: `Cảm ơn chủ nhà đã hỗ trợ thanh lý hợp đồng ${room.id} thật nhẹ nhàng. Chúc khu trọ ngày càng đông vui và sớm đón hàng xóm mới nhé! 💐`,
+        text: `Cảm ơn chủ nhà đã hỗ trợ thanh lý hợp đồng ${lot.code} thật nhẹ nhàng. Chúc khu phố ngày càng sầm uất và đón thêm nhiều cư dân mới nhé! 💐`,
       });
     }
 
-    room.tenantId = null;
-    room.pendingRent = 0;
-    room.pendingStacks = 0;
-    room.rentTimer = 0;
-    prevRentStacks.set(room.id, 0);
-    scheduledActors.delete(room.id);
-    delete resData.moveInMap[roomId];
-    global.BuildingEngine?.save?.();
+    resData.houseTenants[lotId] = null;
+    delete resData.feeWaivers[lotId];
+    delete resData.moveInMap[lotId];
+    overBudgetNotified.delete(lotId);
+    scheduledActors.delete(lotId);
     saveResidentStorage();
-    syncResidentIncomeToOfflineRate();
 
-    global.CozyBridge?.toast(`Đã thanh lý hợp đồng lịch sự với ${oldName}. Phòng ${room.id} đã sẵn sàng đón khách mới!`, '');
-    // Mở ngay bảng Hồ Sơ Ứng Viên để chủ nhà chọn khách hạng cao hơn
-    openCandidatesModal(room.id, true);
-  }
-
-  function syncResidentIncomeToOfflineRate() {
-    const st = global.BuildingEngine?.getState?.();
-    if (!st || !global.CozyBridge) return;
-    let perMin = 0;
-    for (const f of global.BUILDING_CONFIG?.facilities || []) {
-      const lv = Math.min(f.maxLevel, Math.max(1, st.facilities[f.id]?.level || 1));
-      perMin += f.passiveCoinsPerMin[lv - 1] || 0;
-    }
-    for (const room of st.rooms) {
-      if (!room.tenantId) continue;
-      const profile = PROFILE_MAP.get(room.tenantId);
-      const baseCycle = global.BuildingEngine.getRoomRentPerCycle(room);
-      const bonus = profile ? profile.rentBonusPerCycle : 0;
-      const cyclesPerMin = 60 / (global.BUILDING_CONFIG?.economy?.rentCycleSeconds || 22);
-      perMin += (baseCycle + bonus) * cyclesPerMin * 0.45;
-    }
-    global.CozyBridge.setCoinsPerMinute(Math.max(4, Math.round(perMin)));
+    global.CozyBridge?.toast(`Đã mời ${oldName} trả phòng lịch sự. ${lot.code} sẵn sàng đón khách thu nhập cao hơn!`, '');
+    refreshHouseCardTenantSection();
+    openCandidatesModal(lotId, true);
   }
 
   // ==========================================================================
   // 7. BẢNG TIN PHỐ TRỌ — TỰ ĐỘNG SINH BÌNH LUẬN HÀI HƯỚC TỪ TRẠNG THÁI THẬT
   // ==========================================================================
-  function takeBuildingSnapshot(st) {
-    const snap = { facilities: {}, rooms: {} };
-    for (const [id, f] of Object.entries(st.facilities || {})) {
-      snap.facilities[id] = f.level || 1;
-    }
-    for (const r of st.rooms || []) {
-      snap.rooms[r.id] = { ...(r.furniture || {}) };
-    }
-    return snap;
-  }
-
-  function detectUpgradesAndReact(st) {
-    const cur = takeBuildingSnapshot(st);
-    if (!lastBuildingSnapshot) {
-      lastBuildingSnapshot = cur;
-      return;
-    }
-
-    const occupiedRooms = st.rooms.filter((r) => Boolean(r.tenantId));
-    if (!occupiedRooms.length) {
-      lastBuildingSnapshot = cur;
-      return;
-    }
-
-    // 1. Kiểm tra nâng cấp tiện ích T0
-    for (const [facId, lv] of Object.entries(cur.facilities)) {
-      const oldLv = lastBuildingSnapshot.facilities[facId] || 1;
-      if (lv > oldLv) {
-        const speakerRoom = occupiedRooms[Math.floor(Math.random() * occupiedRooms.length)];
-        const reactions = {
-          laundry: `Ôi trời ơi Tiệm Giặt Ủi vừa lên Lv.${lv}! Hết cảnh ôm giỏ đồ đứng nhìn nhau cười trừ rồi, máy quay êm ru luôn! 🫧✨`,
-          cafe: `Quán Cà Phê tầng trệt vừa nâng lên Lv.${lv}, mùi bánh croissant nướng bay lên tận ${speakerRoom.id} làm bụng kêu réo cả chiều! ☕🥐`,
-          reception: `Quầy Lễ Tân lên Lv.${lv} trông xịn như boutique hotel vậy, bước vào sảnh mà cứ ngỡ đi nghỉ dưỡng! 🛎️💐`,
-          courier: `Trạm Chuyển Phát lên Lv.${lv} rồi, kệ bưu kiện thẳng tắp nhìn đã con mắt. Chuẩn bị săn sale tiếp thôi! 📦😆`,
-        };
-        publishFeedPost({
-          spriteId: speakerRoom.tenantId,
-          roomId: speakerRoom.id,
-          mood: 'praise',
-          text: reactions[facId] || `Tiện ích tầng trệt vừa nâng cấp lên Lv.${lv}, sống ở khu này đúng là sướng thật!`,
-        });
-      }
-    }
-
-    // 2. Kiểm tra nâng cấp nội thất phòng
-    for (const room of occupiedRooms) {
-      const oldFurn = lastBuildingSnapshot.rooms[room.id];
-      if (!oldFurn) continue;
-      for (const [fKey, lv] of Object.entries(room.furniture || {})) {
-        if (lv > (oldFurn[fKey] || 1)) {
-          const furnReactions = {
-            bed: lv === 3
-              ? `Cứu tôi với, giường màn canopy Lv.3 ở ${room.id} êm quá mức quy định, sáng nay tắt báo thức 3 lần rồi! 🛏️💤`
-              : `Giường gỗ pastel mới ở ${room.id} nằm êm ru, hết đau lưng hẳn. Chấm chủ nhà 10 điểm! 🛏️✨`,
-            balcony: lv === 3
-              ? `Ban công ${room.id} giờ có cả vườn hoa, ghế mây lẫn đèn dây lung linh. Chiều nay chụp 50 tấm ảnh sống ảo luôn! 🪴🌸`
-              : `Chủ nhà mới sắm thêm hoa cho ban công ${room.id}, sáng mở cửa hít thở thấy yêu đời hẳn! 🌿`,
-            bath: lv === 3
-              ? `Bồn tắm bọt Lv.3 còn có cả chú vịt vàng nhỏ xinh! Ngâm mình 45 phút mà vẫn chưa muốn bước ra! 🛁🐥`
-              : `Phòng tắm ${room.id} có bồn sứ tròn mới tinh, đi làm về ngâm nước ấm hết mệt liền! 🛁`,
-            study: lv === 3
-              ? `Tủ sách cao chạm trần + bảng ghim ở ${room.id} quá đỉnh! Ngồi vào bàn tự dưng có động lực học thêm 20 từ tiếng Anh! 📚✨`
-              : `Bàn học mới có đèn cổ ngỗng ấm áp quá, tối nay cày hết đống thẻ từ vựng thôi! 💡📖`,
-            kitchen: lv === 3
-              ? `Bếp ${room.id} có hẳn lò nướng mới, tối nay thử nướng bánh thơm lừng mời cả tầng sang ăn ké nha! 🍳🥧`
-              : `Góc bếp mới gọn gàng sạch bóng, nấu tô mì trứng cũng thấy ngon như nhà hàng 5 sao! 🍜`,
-          };
-          publishFeedPost({
-            spriteId: room.tenantId,
-            roomId: room.id,
-            mood: 'praise',
-            text: furnReactions[fKey] || `Phòng ${room.id} vừa được nâng cấp nội thất mới tinh, mê quá chủ nhà ơi! ✨`,
-          });
-        }
-      }
-    }
-
-    lastBuildingSnapshot = cur;
-  }
-
-  function generateContextualPost(st, forceToast = false) {
-    const occupied = (st?.rooms || []).filter((r) => Boolean(r.tenantId));
+  function generateContextualPost(showToast = false) {
+    const occupied = getUnlockedLots().filter((l) => Boolean(getHouseTenantId(l.id)));
     if (!occupied.length) return null;
 
+    const lot = occupied[Math.floor(Math.random() * occupied.length)];
+    const tenantId = getHouseTenantId(lot.id);
+    const profile = PROFILE_MAP.get(tenantId);
+    if (!profile) return null;
+
+    const budget = getBudgetStatus(lot.id);
+    const furn = getHouseFurnitureLevels(lot.id);
     const candidates = [];
-    const laundryLv = st.facilities?.laundry?.level || 1;
-    const cafeLv = st.facilities?.cafe?.level || 1;
-    const courierLv = st.facilities?.courier?.level || 1;
-    const receptionLv = st.facilities?.reception?.level || 1;
-    const parcelCount = (st.parcels || []).length;
 
-    // 1. Bình luận theo tình trạng thật của Tầng Trệt (T0)
-    if (laundryLv === 1 && occupied.length >= 2) {
+    if (budget.overBudget) {
       candidates.push({
         mood: 'feedback',
-        text: 'Tiệm giặt ủi có đúng 1 cái máy, cả khu ôm chậu đồ đứng xếp hàng nhìn nhau mà thương 😂 Chủ nhà nâng cấp Tiệm Giặt Ủi nhé!',
+        text: `Cứu ví tiền mình với! Giá thuê ${lot.code} (${budget.effectiveRent} xu/h) vượt ngân sách ${budget.maxBudget} xu/h rồi, chủ nhà xem giảm phụ phí giúp nhé 💸😭`,
       });
-    } else if (laundryLv >= 2) {
+    } else if (budget.waiverActive) {
       candidates.push({
         mood: 'praise',
-        text: `Tiệm giặt ủi Lv.${laundryLv} rộng rãi hẳn, bỏ đồ vào quay vèo cái thơm phức mùi nắng sớm! 🫧`,
+        text: `Chủ nhà tốt bụng giảm bớt phụ phí cho ${lot.code}, tháng này vẫn dư tiền mua thêm ly cà phê sáng rồi! 💖`,
       });
     }
 
-    if (cafeLv === 1) {
+    if (furn.bed >= 3) {
       candidates.push({
-        mood: 'feedback',
-        text: 'Quán cà phê tầng trệt pha ngon nhưng hơi ít bánh ngọt quá, mong chủ nhà sớm mở rộng thêm tủ bánh nha ☕🥐',
+        mood: 'praise',
+        text: `Giường Luxury có rèm canopy ở ${lot.code} êm quá mức quy định, sáng nay tắt báo thức 3 lần mới chịu dậy! 🛏️💤`,
+      });
+    } else if (furn.bed === 2) {
+      candidates.push({
+        mood: 'praise',
+        text: `Giường gỗ chăn mây mới ở ${lot.code} nằm êm ru, chấm chủ nhà 10 điểm! 🛏️✨`,
+      });
+    }
+
+    if (furn.bath === 3) {
+      candidates.push({
+        mood: 'praise',
+        text: `Chú vịt vàng trong bồn tắm bọt phòng ${lot.code} dễ thương xỉu, ngâm mình xong hết sạch mệt mỏi! 🛁🐥`,
+      });
+    }
+
+    if (isTownFacilityAvailable('gym', 1) && profile.habit === 'jogToGym') {
+      candidates.push({
+        mood: 'praise',
+        text: 'Sáng chạy bộ ra Phòng Tập Gym & Yoga ngay góc ngã tư tiện hết sảy, không khí khu phố này chuẩn sống khỏe! 🏋️✨',
+      });
+    }
+
+    if (isTownFacilityAvailable('cafe', 1)) {
+      candidates.push({
+        mood: 'praise',
+        text: 'Ngồi bàn ngoài trời dưới ô pastel ở Khu Ăn Uống & Cà Phê uống ly cà phê sáng, ngắm người qua lại chill hết nấc! ☕🥐',
+      });
+    }
+
+    if (isTownFacilityAvailable('laundry', 1)) {
+      candidates.push({
+        mood: 'praise',
+        text: 'Tiệm Giặt Sấy Tự Động quay êm ru, quần áo thơm phức mùi nắng sớm. Quá tiện cho dân văn phòng luôn! 🫧',
       });
     } else {
       candidates.push({
-        mood: 'praise',
-        text: `Sáng nào cũng phải làm 1 ly cà phê + bánh croissant ở tầng trệt mới tỉnh ngủ nổi. Quán Lv.${cafeLv} đỉnh thật sự! ☕✨`,
-      });
-    }
-
-    if (parcelCount >= 2) {
-      candidates.push({
         mood: 'feedback',
-        text: `Trạm chuyển phát đang chất ${parcelCount} kiện hàng kìa chủ nhà ơi, xuống chạm thu kẻo shipper gọi cháy máy mất! 📦😅`,
-      });
-    } else if (courierLv >= 2) {
-      candidates.push({
-        mood: 'praise',
-        text: 'Nhận bưu kiện ở tầng trệt nhanh như chớp, đặt sách hôm trước hôm sau đã thấy ngay ngắn trên kệ rồi! 📦',
+        text: 'Ước gì khu phố sớm lên Lv.2 mở Tiệm Giặt Sấy Tự Động để đỡ phải vắt quần áo bằng tay nhỉ 🫧😅',
       });
     }
 
-    if (receptionLv >= 2) {
-      candidates.push({
-        mood: 'praise',
-        text: 'Sảnh lễ tân có ghế chờ pastel êm ru, hôm qua bạn tới chơi cứ khen khu trọ này xinh như phim! 🛎️💛',
-      });
-    }
+    const treeNames = {
+      pine: 'hàng thông xanh mát',
+      sakura: 'hàng hoa anh đào hồng rơi cánh đẹp như phim',
+      pastelCream: 'mấy cây kem pastel ngọt ngào',
+      flowerBush: 'mấy bụi hoa nhỏ xinh dọc lối đi',
+    };
+    const treeStyle = global.TownMapEngine?.getTreeStyle?.() || 'pine';
+    candidates.push({
+      mood: 'life',
+      text: `Chiều nay đi dạo vỉa hè ngắm ${treeNames[treeStyle] || 'hàng cây xanh'} mà thấy yêu khu phố Cozy Town này ghê! 🌿`,
+    });
 
-    // 2. Bình luận theo tình trạng thật của từng phòng cụ thể
-    const room = occupied[Math.floor(Math.random() * occupied.length)];
-    const profile = PROFILE_MAP.get(room.tenantId);
-    const furn = room.furniture || {};
-
-    if ((furn.bed || 1) >= 2) {
-      candidates.push({
-        room,
-        mood: 'praise',
-        text: (furn.bed || 1) === 3
-          ? `Ngủ trên chiếc giường canopy ở ${room.id} đúng kiểu công chúa ngủ trong rừng, êm không muốn dậy đi làm luôn! 🛏️`
-          : `Giường mới ở ${room.id} êm ghê, tối qua đặt lưng xuống 3 phút là ngủ thẳng tới sáng! 💤`,
-      });
-    } else {
-      candidates.push({
-        room,
-        mood: 'feedback',
-        text: `Đệm ở ${room.id} hơi mỏng nhẹ, lăn một vòng là chạm sàn gỗ mát lạnh 😅 Chủ nhà rảnh nâng cấp giường giúp mình nha!`,
-      });
-    }
-
-    if ((furn.balcony || 1) >= 2) {
-      candidates.push({
-        room,
-        mood: 'praise',
-        text: `Ban công ${room.id} nhiều hoa quá trời, chiều nào cũng bưng ly trà ra ngắm mây trôi chill hết sảy! 🪴🌸`,
-      });
-    }
-
-    if ((furn.study || 1) >= 2) {
-      candidates.push({
-        room,
-        mood: 'praise',
-        text: `Góc bàn học ở ${room.id} sáng sủa gọn gàng, thấy chủ nhà chăm ôn từ vựng nên mình cũng có động lực đọc sách theo! 📚`,
-      });
-    }
-
-    if ((furn.bath || 1) === 3) {
-      candidates.push({
-        room,
-        mood: 'praise',
-        text: `Xin phép chấm 100/10 cho chú vịt vàng trong bồn tắm bọt phòng ${room.id}, tắm xong hết sạch stress! 🛁🐥`,
-      });
-    }
-
-    if ((furn.kitchen || 1) >= 2) {
-      candidates.push({
-        room,
-        mood: 'life',
-        text: `Tối nay trổ tài nấu súp ở góc bếp mới phòng ${room.id}, hàng xóm kế bên ngửi mùi có thấy đói bụng không nào? 🍲😆`,
-      });
-    }
-
-    // Nếu tiện ích yêu cầu của cư dân chưa đạt -> nhắc khéo dễ thương
-    if (profile && !isRequirementMet(profile)) {
-      candidates.push({
-        room,
-        mood: 'feedback',
-        text: `Mình rất thích ${room.id}, nhưng ước gì tầng trệt sớm nâng ${profile.requiredFacility.label} thì cuộc sống hoàn hảo 100% luôn! 💭`,
-      });
-    }
-
-    const picked = candidates[Math.floor(Math.random() * candidates.length)];
-    if (!picked) return null;
-
-    const speakerRoom = picked.room || room;
-    // Tránh trùng lặp y hệt bài đăng gần nhất
-    const latestText = resData.feedPosts[0]?.text;
-    if (latestText === picked.text && candidates.length > 1) {
-      const alt = candidates.find((c) => c.text !== latestText) || picked;
-      return publishFeedPost({
-        spriteId: (alt.room || room).tenantId,
-        roomId: (alt.room || room).id,
-        mood: alt.mood,
-        text: alt.text,
-      }, forceToast);
-    }
-
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
     return publishFeedPost({
-      spriteId: speakerRoom.tenantId,
-      roomId: speakerRoom.id,
-      mood: picked.mood,
-      text: picked.text,
-    }, forceToast);
+      spriteId: profile.spriteId,
+      roomId: lot.code,
+      mood: pick.mood,
+      text: pick.text,
+    }, showToast);
   }
 
   function publishFeedPost({ spriteId, roomId, mood = 'life', text }, showMiniToast = false) {
@@ -1193,9 +1541,9 @@
       spriteId,
       name: profile ? profile.name : 'Cư dân',
       handle: profile ? profile.handle : '@cudan',
-      job: profile ? profile.job : 'Cư dân khu trọ',
+      job: profile ? profile.job : 'Cư dân phố trọ',
       roomId,
-      mood, // 'praise' | 'feedback' | 'life'
+      mood,
       text,
       createdAt: Date.now(),
       gameTime: getTimeInfo().text,
@@ -1224,11 +1572,11 @@
   }
 
   // ==========================================================================
-  // 8. GIAO DIỆN ĐỒNG BỘ COZY PASTEL (TỰ TIÊM CSS & MODAL)
+  // 8. GIAO DIỆN COZY PASTEL: ĐỒNG HỒ, BẢNG TIN, HỒ SƠ ỨNG VIÊN & CẢNH BÁO NGÂN SÁCH
   // ==========================================================================
-  let currentCandidateRoomId = null;
+  let currentCandidateLotId = null;
   let currentFeedFilter = 'all';
-  let lastAutoOpenedVacantRoom = null;
+  let lastAutoOpenedVacantLot = null;
 
   function injectUIAndStyles() {
     if (document.getElementById('residentsDynamicStyles')) return;
@@ -1236,12 +1584,11 @@
     const style = document.createElement('style');
     style.id = 'residentsDynamicStyles';
     style.textContent = `
-      /* Thanh nhỏ gọn bên trái dưới HUD top: Đồng hồ khung giờ + Nút Bảng Tin Phố Trọ */
       .res-top-bar {
         position: fixed;
         top: 58px;
         left: 18px;
-        z-index: 22;
+        z-index: 23;
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -1264,10 +1611,7 @@
         font: 700 12.5px/1 'Nunito', sans-serif;
         box-shadow: 0 4px 12px rgba(92, 75, 67, 0.06);
       }
-      .res-clock-period {
-        color: #8B776D;
-        font-weight: 700;
-      }
+      .res-clock-period { color: #8B776D; font-weight: 700; }
       .res-feed-btn {
         display: inline-flex;
         align-items: center;
@@ -1282,10 +1626,7 @@
         cursor: pointer;
         transition: background 0.15s ease, transform 0.12s ease;
       }
-      .res-feed-btn:hover {
-        background: #FBEFEF;
-        transform: translateY(-1px);
-      }
+      .res-feed-btn:hover { background: #FBEFEF; transform: translateY(-1px); }
       .res-unread-badge {
         display: inline-flex;
         align-items: center;
@@ -1299,17 +1640,19 @@
         font-size: 11px;
         font-weight: 800;
       }
-      .res-unread-badge.is-zero {
-        display: none;
-      }
+      .res-unread-badge.is-zero { display: none; }
 
-      /* Khối Hồ Sơ Cư Dân tiêm vào thẻ Inspector của building.js */
+      /* Khối Hồ Sơ Cư Dân tiêm vào thẻ #upHouseCard của upgrades.js */
       .res-tenant-box {
         margin: 0 0 12px;
         padding: 11px 12px;
         border-radius: 15px;
         background: #FAF6F0;
         border: 1.5px solid rgba(92, 75, 67, 0.22);
+      }
+      .res-tenant-box.is-overbudget {
+        background: #FFF7F5;
+        border-color: #D47A7A;
       }
       .res-tenant-top {
         display: flex;
@@ -1339,8 +1682,9 @@
         border: 1px solid rgba(92, 75, 67, 0.25);
         background: #FFFDF9;
       }
-      .res-tier-tag.t2 { background: #EBF4E8; }
-      .res-tier-tag.t3 { background: #FAF0CE; }
+      .res-tier-tag.t1 { background: #F5EFE6; }
+      .res-tier-tag.t2 { background: #EBF4E8; color: #4A6F43; }
+      .res-tier-tag.t3 { background: #FAF0CE; color: #7C5C1D; }
       .res-tenant-sub {
         font-size: 12px;
         color: #8B776D;
@@ -1355,60 +1699,64 @@
         color: #5C4B43;
         border: 1px solid rgba(92, 75, 67, 0.14);
       }
-      .res-req-pill {
-        display: inline-block;
-        margin-top: 7px;
-        font-size: 11.5px;
-        font-weight: 700;
-        padding: 3px 9px;
-        border-radius: 999px;
-        border: 1px solid rgba(92, 75, 67, 0.2);
-      }
-      .res-req-pill.ok { background: #EBF4E8; color: #4A6F43; }
-      .res-req-pill.warn { background: #FBEFEF; color: #9C5A5A; }
 
-      .res-evict-btn {
+      /* Hộp cảnh báo "Giá thuê vượt quá khả năng chi trả" + 2 lựa chọn gọn gàng */
+      .res-budget-alert {
         margin-top: 9px;
+        padding: 10px 11px;
+        border-radius: 13px;
+        background: #FBEFEF;
+        border: 1.5px solid #C96868;
+        color: #7D3636;
+        font-size: 12px;
+        line-height: 1.48;
+      }
+      .res-budget-alert strong { font-weight: 800; }
+      .res-budget-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .res-waive-btn {
         width: 100%;
         padding: 7px 10px;
-        border-radius: 11px;
+        border-radius: 10px;
+        border: 1.5px solid #5C4B43;
+        background: #EBF4E8;
+        color: #41653C;
+        font: 800 12px/1.2 'Nunito', sans-serif;
+        cursor: pointer;
+      }
+      .res-waive-btn:hover { background: #9DC095; color: #FFFDF9; }
+      .res-evict-btn {
+        width: 100%;
+        padding: 7px 10px;
+        border-radius: 10px;
         border: 1.5px dashed rgba(92, 75, 67, 0.45);
         background: #FFFDF9;
         color: #7D5852;
         font: 700 12px/1.2 'Nunito', sans-serif;
         cursor: pointer;
-        transition: background 0.14s ease, border-color 0.14s ease;
       }
-      .res-evict-btn:hover {
-        background: #FBEFEF;
+      .res-evict-btn:hover { background: #F3C6C6; border-style: solid; border-color: #5C4B43; color: #5C4B43; }
+      .res-evict-btn.solid {
+        border-style: solid;
         border-color: #5C4B43;
-      }
-      .res-evict-confirm {
-        margin-top: 8px;
-        padding: 9px 10px;
-        border-radius: 11px;
-        background: #FBEFEF;
-        border: 1.5px solid #5C4B43;
-        font-size: 12px;
-        line-height: 1.45;
-      }
-      .res-evict-confirm-btns {
-        display: flex;
-        gap: 7px;
-        margin-top: 8px;
-        justify-content: flex-end;
-      }
-      .res-mini-btn {
-        padding: 5px 10px;
-        border-radius: 9px;
-        border: 1.5px solid #5C4B43;
-        background: #FFFDF9;
+        background: #F3C6C6;
         color: #5C4B43;
-        font: 800 11.5px/1.1 'Nunito', sans-serif;
-        cursor: pointer;
+        font-weight: 800;
       }
-      .res-mini-btn.danger { background: #F3C6C6; }
-      .res-mini-btn.sage { background: #9DC095; }
+      .res-waiver-note {
+        margin-top: 7px;
+        padding: 5px 9px;
+        border-radius: 9px;
+        background: #EBF4E8;
+        border: 1px solid #9DC095;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #466B41;
+      }
 
       .res-vacant-box {
         text-align: center;
@@ -1418,29 +1766,23 @@
         border-radius: 14px;
         margin-bottom: 12px;
       }
-      .res-vacant-box p {
-        margin: 0 0 9px;
-        font-size: 12.5px;
-        color: #5C4B43;
-      }
+      .res-vacant-box p { margin: 0 0 9px; font-size: 12.5px; color: #5C4B43; }
 
-      /* Modal Hồ Sơ Ứng Viên & Modal Bảng Tin Phố Trọ */
+      /* Modal Hồ Sơ Ứng Viên & Bảng Tin Phố Trọ */
       .res-modal-backdrop {
         position: fixed;
         inset: 0;
-        z-index: 46;
+        z-index: 48;
         display: grid;
         place-items: center;
         padding: 16px;
-        background: rgba(92, 75, 67, 0.25);
+        background: rgba(92, 75, 67, 0.26);
         backdrop-filter: blur(4px);
       }
-      .res-modal-backdrop[hidden] {
-        display: none;
-      }
+      .res-modal-backdrop[hidden] { display: none; }
       .res-modal-card {
-        width: min(680px, 100%);
-        max-height: min(86vh, 700px);
+        width: min(700px, 100%);
+        max-height: min(86vh, 710px);
         display: flex;
         flex-direction: column;
         background: #FFFDF9;
@@ -1458,16 +1800,28 @@
         gap: 12px;
         margin-bottom: 12px;
       }
-      .res-modal-head h2 {
-        margin: 0;
-        font-size: 19px;
-        font-weight: 800;
+      .res-modal-head h2 { margin: 0; font-size: 19px; font-weight: 800; }
+      .res-modal-sub { margin: 3px 0 0; font-size: 12.5px; color: #8B776D; }
+      .res-modal-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
       }
-      .res-modal-sub {
-        margin: 3px 0 0;
-        font-size: 12.5px;
-        color: #8B776D;
+      .res-filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+      .res-pill {
+        border: 1.5px solid rgba(92, 75, 67, 0.24);
+        background: #FAF6F0;
+        color: #5C4B43;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font: 700 12px/1 'Nunito', sans-serif;
+        cursor: pointer;
       }
+      .res-pill.active { background: #EBF4E8; border-color: #5C4B43; }
+
       .res-cand-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1479,32 +1833,36 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 9px;
+        gap: 8px;
         background: #FAF6F0;
         border: 1.5px solid rgba(92, 75, 67, 0.24);
         border-radius: 16px;
         padding: 13px;
-        transition: border-color 0.15s ease, transform 0.12s ease;
       }
-      .res-cand-card:hover {
-        border-color: #5C4B43;
-        transform: translateY(-1px);
+      .res-cand-bio { margin: 0; font-size: 12px; line-height: 1.45; color: #6F5D54; }
+      .res-cand-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+      .res-chip {
+        font-size: 11.5px;
+        font-weight: 800;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #FFFDF9;
+        border: 1px solid rgba(92, 75, 67, 0.22);
       }
-      .res-cand-bio {
-        margin: 0;
-        font-size: 12px;
-        line-height: 1.45;
-        color: #6F5D54;
+      .res-chip.butter { background: #FAF0CE; }
+      .res-chip.sage { background: #EBF4E8; color: #4A6F43; }
+      .res-chip.peach { background: #FBEFEF; color: #9C5A5A; }
+      .res-req-pill {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(92, 75, 67, 0.2);
       }
-      .res-cand-stats {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .res-cand-foot {
-        display: flex;
-        justify-content: flex-end;
-      }
+      .res-req-pill.ok { background: #EBF4E8; color: #4A6F43; }
+      .res-req-pill.warn { background: #FBEFEF; color: #9C5A5A; }
+
       .res-hire-btn {
         width: 100%;
         padding: 8px 12px;
@@ -1515,51 +1873,16 @@
         font: 800 12.5px/1.2 'Nunito', sans-serif;
         cursor: pointer;
       }
-      .res-hire-btn:hover:not(:disabled) {
-        background: #7FA777;
-        color: #FFFDF9;
-      }
+      .res-hire-btn:hover:not(:disabled) { background: #7FA777; color: #FFFDF9; }
       .res-hire-btn:disabled {
         background: #EAE2D7;
         color: #8B776D;
         border-color: rgba(92, 75, 67, 0.28);
         cursor: not-allowed;
       }
-      .res-modal-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 12px;
-        flex-wrap: wrap;
-      }
-      .res-filter-pills {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-      }
-      .res-pill {
-        border: 1.5px solid rgba(92, 75, 67, 0.24);
-        background: #FAF6F0;
-        color: #5C4B43;
-        border-radius: 999px;
-        padding: 5px 12px;
-        font: 700 12px/1 'Nunito', sans-serif;
-        cursor: pointer;
-      }
-      .res-pill.active {
-        background: #EBF4E8;
-        border-color: #5C4B43;
-      }
 
-      /* Bảng Tin Phố Trọ (Social Feed) */
-      .res-feed-list {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        overflow-y: auto;
-        padding-right: 4px;
-      }
+      /* Bảng Tin Phố Trọ */
+      .res-feed-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-right: 4px; }
       .res-post-card {
         background: #FAF6F0;
         border: 1.5px solid rgba(92, 75, 67, 0.18);
@@ -1568,43 +1891,13 @@
         display: flex;
         gap: 11px;
       }
-      .res-post-body {
-        flex: 1;
-        min-width: 0;
-      }
-      .res-post-meta {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .res-post-author {
-        font-size: 13.5px;
-        font-weight: 800;
-      }
-      .res-post-handle {
-        font-size: 11.5px;
-        font-weight: 600;
-        color: #8B776D;
-        margin-left: 5px;
-      }
-      .res-post-time {
-        font-size: 11px;
-        color: #8B776D;
-      }
-      .res-post-text {
-        margin: 6px 0 9px;
-        font-size: 13.5px;
-        line-height: 1.5;
-        color: #5C4B43;
-      }
-      .res-post-actions {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
+      .res-post-body { flex: 1; min-width: 0; }
+      .res-post-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .res-post-author { font-size: 13.5px; font-weight: 800; }
+      .res-post-handle { font-size: 11.5px; font-weight: 600; color: #8B776D; margin-left: 5px; }
+      .res-post-time { font-size: 11px; color: #8B776D; }
+      .res-post-text { margin: 6px 0 9px; font-size: 13.5px; line-height: 1.5; color: #5C4B43; }
+      .res-post-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
       .res-mood-tag {
         font-size: 11px;
         font-weight: 800;
@@ -1624,11 +1917,18 @@
         font: 700 12px/1 'Nunito', sans-serif;
         cursor: pointer;
       }
-      .res-like-btn.liked {
-        background: #FBEFEF;
-        border-color: #5C4B43;
-        color: #B95D5D;
+      .res-like-btn.liked { background: #FBEFEF; border-color: #5C4B43; color: #B95D5D; }
+
+      .res-mini-btn {
+        padding: 5px 10px;
+        border-radius: 9px;
+        border: 1.5px solid #5C4B43;
+        background: #FFFDF9;
+        color: #5C4B43;
+        font: 800 11.5px/1.1 'Nunito', sans-serif;
+        cursor: pointer;
       }
+      .res-mini-btn.danger { background: #F3C6C6; }
 
       @media (max-width: 640px) {
         .res-top-bar { top: 52px; left: 10px; gap: 6px; }
@@ -1637,7 +1937,6 @@
     `;
     document.head.appendChild(style);
 
-    // 1. Thanh đồng hồ khung giờ + nút mở Bảng Tin Phố Trọ
     const topBar = document.createElement('div');
     topBar.className = 'res-top-bar';
     topBar.id = 'resTopBar';
@@ -1654,7 +1953,6 @@
     `;
     document.body.appendChild(topBar);
 
-    // 2. Modal Hồ Sơ Ứng Viên
     const candModal = document.createElement('div');
     candModal.id = 'resCandidateModal';
     candModal.className = 'res-modal-backdrop';
@@ -1665,13 +1963,13 @@
       <div class="res-modal-card">
         <div class="res-modal-head">
           <div>
-            <h2 id="resCandTitle">Hồ Sơ Ứng Viên · Phòng trống</h2>
-            <p class="res-modal-sub" id="resCandSub">Chọn khách thuê có mức thu nhập và yêu cầu phù hợp với tiện ích tầng trệt hiện có.</p>
+            <h2 id="resCandTitle">Hồ Sơ Ứng Viên</h2>
+            <p class="res-modal-sub" id="resCandSub">Chọn khách thuê có ngân sách và yêu cầu phù hợp với nội thất phòng & tiện ích khu phố.</p>
           </div>
           <button class="icon-close" id="btnCloseCandModal" type="button" aria-label="Đóng">✕</button>
         </div>
         <div class="res-modal-toolbar">
-          <div id="resCandFacSummary" class="res-filter-pills"></div>
+          <div id="resCandSummary" class="res-filter-pills"></div>
           <button class="btn-soft" id="btnRefreshCandidates" type="button" style="padding:6px 12px;font-size:12.5px;">
             ↻ Đổi nhóm ứng viên
           </button>
@@ -1681,7 +1979,6 @@
     `;
     document.body.appendChild(candModal);
 
-    // 3. Modal Bảng Tin Phố Trọ
     const feedModal = document.createElement('div');
     feedModal.id = 'resFeedModal';
     feedModal.className = 'res-modal-backdrop';
@@ -1693,7 +1990,7 @@
         <div class="res-modal-head">
           <div>
             <h2>💬 Bảng Tin Phố Trọ</h2>
-            <p class="res-modal-sub">Nhịp sống đời thường & đánh giá thật từ các cư dân trong tòa nhà.</p>
+            <p class="res-modal-sub">Nhịp sống đời thường & phản hồi thật từ cư dân khu phố Cozy Town.</p>
           </div>
           <button class="icon-close" id="btnCloseFeedModal" type="button" aria-label="Đóng">✕</button>
         </div>
@@ -1712,23 +2009,18 @@
     `;
     document.body.appendChild(feedModal);
 
-    // Gắn sự kiện Modal
     document.getElementById('btnOpenFeed')?.addEventListener('click', openFeedModal);
     document.getElementById('btnCloseFeedModal')?.addEventListener('click', closeFeedModal);
     document.getElementById('btnCloseCandModal')?.addEventListener('click', closeCandidatesModal);
 
     document.getElementById('btnRefreshCandidates')?.addEventListener('click', () => {
-      if (!currentCandidateRoomId) return;
-      generateCandidatesForRoom(currentCandidateRoomId, true);
+      if (!currentCandidateLotId) return;
+      generateCandidatesForHouse(currentCandidateLotId, true);
       renderCandidatesModal();
     });
 
     document.getElementById('btnNewFeedPost')?.addEventListener('click', () => {
-      const st = global.BuildingEngine?.getState?.();
-      const post = generateContextualPost(st, false);
-      if (!post) {
-        global.CozyBridge?.toast('Cần ít nhất 1 cư dân đang sinh sống để có tin mới.', '');
-      }
+      generateContextualPost(false);
       renderFeedModal();
     });
 
@@ -1778,9 +2070,9 @@
   // ==========================================================================
   // 9. RENDER MODAL HỒ SƠ ỨNG VIÊN & BẢNG TIN PHỐ TRỌ
   // ==========================================================================
-  function openCandidatesModal(roomId, forceRefresh = false) {
-    currentCandidateRoomId = roomId;
-    generateCandidatesForRoom(roomId, forceRefresh);
+  function openCandidatesModal(lotId, forceRefresh = false) {
+    currentCandidateLotId = lotId;
+    generateCandidatesForHouse(lotId, forceRefresh);
     renderCandidatesModal();
     const modal = document.getElementById('resCandidateModal');
     if (modal) modal.hidden = false;
@@ -1789,36 +2081,41 @@
   function closeCandidatesModal() {
     const modal = document.getElementById('resCandidateModal');
     if (modal) modal.hidden = true;
-    currentCandidateRoomId = null;
+    currentCandidateLotId = null;
   }
 
   function renderCandidatesModal() {
-    const roomId = currentCandidateRoomId;
-    if (!roomId) return;
+    const lotId = currentCandidateLotId;
+    if (!lotId) return;
 
     const titleEl = document.getElementById('resCandTitle');
-    const facSumEl = document.getElementById('resCandFacSummary');
+    const sumEl = document.getElementById('resCandSummary');
     const gridEl = document.getElementById('resCandGrid');
     if (!gridEl) return;
 
-    if (titleEl) titleEl.textContent = `🔑 Hồ Sơ Ứng Viên · Phòng ${roomId}`;
+    const lotCode = getLotCode(lotId);
+    const rawRent = getRawHouseRentPerHour(lotId);
+    const avgFurn = getHouseAvgFurnitureLevel(lotId).toFixed(1);
 
-    // Hiển thị nhanh cấp độ 4 tiện ích Tầng Trệt hiện có để người chơi dễ đối chiếu
-    if (facSumEl) {
-      const facs = global.BUILDING_CONFIG?.facilities || [];
-      facSumEl.innerHTML = facs
-        .map((f) => `<span class="bld-chip">${f.icon} ${f.shortName} Lv.${getFacilityLevel(f.id)}</span>`)
-        .join('');
+    if (titleEl) titleEl.textContent = `🔑 Hồ Sơ Ứng Viên · ${lotCode}`;
+    if (sumEl) {
+      sumEl.innerHTML = `
+        <span class="res-chip butter">Giá thuê phòng: ${rawRent} xu/h</span>
+        <span class="res-chip">Nội thất TB: Lv.${avgFurn}</span>
+        <span class="res-chip ${isTownFacilityAvailable('laundry') ? 'sage' : ''}">🫧 Giặt Sấy ${isTownFacilityAvailable('laundry') ? '✓' : '🔒'}</span>
+        <span class="res-chip ${isTownFacilityAvailable('cafe') ? 'sage' : ''}">☕ Ăn Uống ${isTownFacilityAvailable('cafe') ? '✓' : '🔒'}</span>
+        <span class="res-chip ${isTownFacilityAvailable('gym') ? 'sage' : ''}">🏋️ Gym ${isTownFacilityAvailable('gym') ? '✓' : '🔒'}</span>
+      `;
     }
 
-    const candIds = generateCandidatesForRoom(roomId, false);
+    const candIds = generateCandidatesForHouse(lotId, false);
     gridEl.innerHTML = '';
 
     candIds.forEach((spriteId) => {
       const p = PROFILE_MAP.get(spriteId);
       if (!p) return;
-      const met = isRequirementMet(p);
-      const curLv = getFacilityLevel(p.requiredFacility.id);
+      const elig = checkCandidateEligibility(p, lotId);
+      const canAffordRoom = p.maxBudgetPerHour >= rawRent;
 
       const card = document.createElement('article');
       card.className = 'res-cand-card';
@@ -1831,7 +2128,7 @@
       meta.innerHTML = `
         <div class="res-tenant-name">
           <span>${p.name}</span>
-          <span class="res-tier-tag t${p.tier}">Hạng ${p.tier} · ${p.tierLabel}</span>
+          <span class="res-tier-tag t${p.tier}">${p.tierLabel}</span>
         </div>
         <div class="res-tenant-sub">${p.job}</div>
       `;
@@ -1840,8 +2137,8 @@
       const stats = document.createElement('div');
       stats.className = 'res-cand-stats';
       stats.innerHTML = `
-        <span class="bld-chip butter">Thu nhập: ${p.incomePerHour} xu/giờ</span>
-        <span class="bld-chip sage">+${p.rentBonusPerCycle} xu/lượt thuê</span>
+        <span class="res-chip ${canAffordRoom ? 'butter' : 'peach'}">Ngân sách: tối đa ${p.maxBudgetPerHour.toLocaleString('vi-VN')} xu/h</span>
+        <span class="res-chip">${p.habitLabel}</span>
       `;
 
       const bio = document.createElement('p');
@@ -1849,23 +2146,20 @@
       bio.textContent = p.bio;
 
       const req = document.createElement('div');
-      req.innerHTML = `
-        <span class="res-req-pill ${met ? 'ok' : 'warn'}">
-          ${met ? '✓ Đạt yêu cầu:' : '✕ Cần nâng:'} ${p.requiredFacility.label}${met ? '' : ` (hiện Lv.${curLv})`}
-        </span>
-      `;
+      if (elig.ok) {
+        req.innerHTML = `<span class="res-req-pill ok">${canAffordRoom ? '✓ Phù hợp hoàn toàn với phòng này' : '⚠ Phòng đang cao hơn ngân sách tối đa'}</span>`;
+      } else {
+        req.innerHTML = `<span class="res-req-pill warn">✕ Yêu cầu: ${elig.missing.join(' · ')}</span>`;
+      }
 
-      const foot = document.createElement('div');
-      foot.className = 'res-cand-foot';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'res-hire-btn';
-      btn.disabled = !met;
-      btn.textContent = met ? `Ký hợp đồng cho ${p.name}` : `Cần nâng ${getFacilityNameVi(p.requiredFacility.id)}`;
-      btn.addEventListener('click', () => hireCandidateForRoom(roomId, p.spriteId));
-      foot.appendChild(btn);
+      btn.disabled = !elig.ok;
+      btn.textContent = elig.ok ? `Ký hợp đồng đón ${p.name}` : 'Chưa đủ điều kiện đón khách này';
+      btn.addEventListener('click', () => hireCandidateForHouse(lotId, p.spriteId));
 
-      card.append(top, stats, bio, req, foot);
+      card.append(top, stats, bio, req, btn);
       gridEl.appendChild(card);
     });
   }
@@ -1877,11 +2171,9 @@
     saveResidentStorage();
     updateFeedBadge();
 
-    // Nếu bảng tin chưa có bài nào, sinh ngay 2 bài mở màn từ trạng thái thật
-    const st = global.BuildingEngine?.getState?.();
-    if (resData.feedPosts.length === 0 && st) {
-      generateContextualPost(st, false);
-      generateContextualPost(st, false);
+    if (resData.feedPosts.length === 0) {
+      generateContextualPost(false);
+      generateContextualPost(false);
     }
 
     renderFeedModal();
@@ -1906,13 +2198,9 @@
     const listEl = document.getElementById('resFeedList');
     if (!listEl) return;
 
-    const posts = resData.feedPosts.filter((p) => {
-      if (currentFeedFilter === 'all') return true;
-      return p.mood === currentFeedFilter;
-    });
-
+    const posts = resData.feedPosts.filter((p) => currentFeedFilter === 'all' || p.mood === currentFeedFilter);
     if (!posts.length) {
-      listEl.innerHTML = `<div class="res-modal-sub" style="text-align:center;padding:26px 0;">Chưa có bài đăng nào ở mục này. Bấm "Nghe ngóng tin mới" nhé!</div>`;
+      listEl.innerHTML = `<div class="res-modal-sub" style="text-align:center;padding:24px 0;">Chưa có tin mới ở mục này. Bấm "Nghe ngóng tin mới" nhé!</div>`;
       return;
     }
 
@@ -1922,7 +2210,6 @@
     for (const post of posts) {
       const card = document.createElement('article');
       card.className = 'res-post-card';
-
       card.appendChild(renderAvatarCanvas(post.spriteId, 42));
 
       const body = document.createElement('div');
@@ -1961,65 +2248,64 @@
   }
 
   // ==========================================================================
-  // 10. TỰ ĐỘNG GẮN HỒ SƠ CƯ DÂN / ỨNG VIÊN VÀO INSPECTOR CỦA BUILDING.JS
+  // 10. TIÊM HỒ SƠ CƯ DÂN & CẢNH BÁO NGÂN SÁCH VÀO THẺ NHÀ CỦA UPGRADES.JS (#upHouseCard)
   // ==========================================================================
-  function enhanceBuildingInspector() {
-    const insp = document.getElementById('bldInspector');
-    if (!insp || insp.hidden) {
-      lastAutoOpenedVacantRoom = null;
+  function detectLotFromCard(cardEl) {
+    const titleEl = cardEl.querySelector('.up-card-title, .bld-insp-title');
+    if (!titleEl) return null;
+    const text = titleEl.textContent || '';
+    for (const lot of getLots()) {
+      if (text.includes(lot.code) || text.includes(lot.name)) {
+        return lot;
+      }
+    }
+    return null;
+  }
+
+  function enhanceHouseCard() {
+    const cardEl = document.getElementById('upHouseCard') || document.getElementById('bldInspector');
+    if (!cardEl || cardEl.hidden) {
+      lastAutoOpenedVacantLot = null;
       return;
     }
 
-    // Tránh chèn trùng khi MutationObserver tự kích hoạt lại
-    if (insp.querySelector('[data-res-enhanced="1"]')) return;
+    if (cardEl.querySelector('[data-res-enhanced="1"]')) return;
 
-    const titleEl = insp.querySelector('.bld-insp-title');
-    if (!titleEl) return;
-    const match = titleEl.textContent.match(/P\.\d+/);
-    if (!match) return;
+    const lot = detectLotFromCard(cardEl);
+    if (!lot || !isLotUnlocked(lot)) return;
 
-    const roomId = match[0];
-    const st = global.BuildingEngine?.getState?.();
-    const room = st?.rooms?.find((r) => r.id === roomId);
-    if (!room) return;
+    const anchorEl = cardEl.querySelector('.up-summary, .bld-summary-bar') || cardEl.querySelector('.up-card-head');
+    const tenantId = getHouseTenantId(lot.id);
 
-    const summaryBar = insp.querySelector('.bld-summary-bar');
-    const anchorEl = summaryBar || titleEl.parentElement;
-
-    // TRƯỜNG HỢP A: PHÒNG TRỐNG -> MỞ HỒ SƠ ỨNG VIÊN
-    if (!room.tenantId) {
-      titleEl.textContent = `Phòng ${room.id} · Đang trống`;
-
+    // TRƯỜNG HỢP A: NHÀ ĐANG TRỐNG -> MỞ HỒ SƠ ỨNG VIÊN
+    if (!tenantId) {
       const box = document.createElement('div');
       box.className = 'res-vacant-box';
       box.dataset.resEnhanced = '1';
       box.innerHTML = `
-        <p><strong>Phòng ${room.id}</strong> hiện chưa có người thuê. Hãy chọn ứng viên phù hợp với tiện ích tầng trệt!</p>
+        <p><strong>${lot.code}</strong> đang trống. Hãy chọn ứng viên có ngân sách phù hợp với nội thất & tiện ích khu phố!</p>
         <button class="res-hire-btn" type="button">🔑 Mở Hồ Sơ Ứng Viên (4 khách)</button>
       `;
-      box.querySelector('button')?.addEventListener('click', () => openCandidatesModal(room.id, false));
+      box.querySelector('button')?.addEventListener('click', () => openCandidatesModal(lot.id, false));
       anchorEl?.insertAdjacentElement('afterend', box);
 
-      // Tự động mở bảng Hồ Sơ Ứng Viên khi người chơi vừa bấm vào phòng trống
-      if (lastAutoOpenedVacantRoom !== room.id) {
-        lastAutoOpenedVacantRoom = room.id;
-        openCandidatesModal(room.id, false);
+      if (lastAutoOpenedVacantLot !== lot.id) {
+        lastAutoOpenedVacantLot = lot.id;
+        openCandidatesModal(lot.id, false);
       }
       return;
     }
 
-    // TRƯỜNG HỢP B: PHÒNG ĐANG CÓ CƯ DÂN -> HIỆN HỒ SƠ + NÚT MỜI RỜI ĐI LỊCH SỰ
-    lastAutoOpenedVacantRoom = null;
-    const profile = PROFILE_MAP.get(room.tenantId);
+    // TRƯỜNG HỢP B: NHÀ CÓ CƯ DÂN -> HIỆN HỒ SƠ + CẢNH BÁO QUÁ SỨC CHI TRẢ (NẾU CÓ)
+    lastAutoOpenedVacantLot = null;
+    const budget = getBudgetStatus(lot.id);
+    const profile = budget.profile;
     if (!profile) return;
 
-    titleEl.textContent = `Phòng ${room.id} · ${profile.name}`;
-    const met = isRequirementMet(profile);
-    const actor = scheduledActors.get(room.id);
-
-    const card = document.createElement('div');
-    card.className = 'res-tenant-box';
-    card.dataset.resEnhanced = '1';
+    const actor = scheduledActors.get(lot.id);
+    const box = document.createElement('div');
+    box.className = `res-tenant-box ${budget.overBudget ? 'is-overbudget' : ''}`;
+    box.dataset.resEnhanced = '1';
 
     const top = document.createElement('div');
     top.className = 'res-tenant-top';
@@ -2029,63 +2315,92 @@
     info.innerHTML = `
       <div class="res-tenant-name">
         <span>${profile.name}</span>
-        <span class="res-tier-tag t${profile.tier}">Hạng ${profile.tier}</span>
+        <span class="res-tier-tag t${profile.tier}">${profile.tierLabel}</span>
       </div>
-      <div class="res-tenant-sub">${profile.job} · ${profile.incomePerHour} xu/giờ</div>
+      <div class="res-tenant-sub">${profile.job} · Ngân sách tối đa ${profile.maxBudgetPerHour.toLocaleString('vi-VN')} xu/h</div>
     `;
     top.appendChild(info);
 
     const act = document.createElement('div');
     act.className = 'res-tenant-activity';
-    act.textContent = `${actor?.icon || '✨'} ${actor?.activityLabel || 'Đang thư giãn trong khu trọ'}`;
+    act.textContent = `${actor?.icon || '✨'} ${actor?.activityLabel || profile.habitLabel}`;
 
-    const req = document.createElement('div');
-    req.innerHTML = `
-      <span class="res-req-pill ${met ? 'ok' : 'warn'}">
-        ${met ? '✓ Hài lòng:' : '⚠ Mong muốn:'} ${profile.requiredFacility.label}
-      </span>
-    `;
+    box.append(top, act);
 
-    const evictWrap = document.createElement('div');
-    const evictBtn = document.createElement('button');
-    evictBtn.type = 'button';
-    evictBtn.className = 'res-evict-btn';
-    evictBtn.textContent = 'Mời rời đi lịch sự (Thanh lý hợp đồng)';
-
-    evictBtn.addEventListener('click', () => {
-      evictWrap.innerHTML = `
-        <div class="res-evict-confirm">
-          Gửi lời cảm ơn và thanh lý hợp đồng với <strong>${profile.name}</strong> để nhường ${room.id} cho khách thuê hạng cao hơn?
-          <div class="res-evict-confirm-btns">
-            <button class="res-mini-btn" data-act="cancel" type="button">Giữ lại</button>
-            <button class="res-mini-btn danger" data-act="ok" type="button">Xác nhận thanh lý</button>
-          </div>
+    // Nếu giá thuê vượt quá ngân sách tối đa -> hiện thông báo rõ + 2 nút chọn gọn gàng
+    if (budget.overBudget) {
+      const alertEl = document.createElement('div');
+      alertEl.className = 'res-budget-alert';
+      alertEl.innerHTML = `
+        <div>
+          💸 <strong>Giá thuê (${budget.effectiveRent.toLocaleString('vi-VN')} xu/h)</strong> đang vượt ngân sách của
+          <strong>${profile.name}</strong> (tối đa ${budget.maxBudget.toLocaleString('vi-VN')} xu/h). Độ hài lòng đang giảm dần!
+        </div>
+        <div class="res-budget-actions">
+          <button class="res-waive-btn" data-act="waive" type="button">
+            🤝 Giảm bớt phụ phí giữ khách (${budget.maxBudget} xu/h)
+          </button>
+          <button class="res-evict-btn solid" data-act="evict" type="button">
+            💐 Mời trả phòng lịch sự (tuyển khách giàu hơn)
+          </button>
         </div>
       `;
-      evictWrap.querySelector('[data-act="cancel"]')?.addEventListener('click', () => {
-        evictWrap.innerHTML = '';
-        evictWrap.appendChild(evictBtn);
-      });
-      evictWrap.querySelector('[data-act="ok"]')?.addEventListener('click', () => {
-        evictResidentPolitely(room.id);
-      });
-    });
+      alertEl.querySelector('[data-act="waive"]')?.addEventListener('click', () => waiveExtraFees(lot.id));
+      alertEl.querySelector('[data-act="evict"]')?.addEventListener('click', () => evictResidentPolitely(lot.id));
+      box.appendChild(alertEl);
+    } else {
+      if (budget.waiverActive) {
+        const note = document.createElement('div');
+        note.className = 'res-waiver-note';
+        note.textContent = `✓ Đã giảm phụ phí giữ khách (${budget.effectiveRent} xu/h thay vì ${budget.rawRent} xu/h)`;
+        box.appendChild(note);
+      }
 
-    evictWrap.appendChild(evictBtn);
-    card.append(top, act, req, evictWrap);
-    anchorEl?.insertAdjacentElement('afterend', card);
+      const evictWrap = document.createElement('div');
+      evictWrap.style.marginTop = '8px';
+      const evictBtn = document.createElement('button');
+      evictBtn.type = 'button';
+      evictBtn.className = 'res-evict-btn';
+      evictBtn.textContent = 'Mời trả phòng lịch sự (Thanh lý hợp đồng)';
+      evictBtn.addEventListener('click', () => {
+        evictWrap.innerHTML = `
+          <div class="res-budget-alert" style="margin-top:0;background:#FAF6F0;border-color:#5C4B43;color:#5C4B43;">
+            Gửi lời cảm ơn và mời <strong>${profile.name}</strong> trả phòng để tuyển khách thu nhập cao hơn?
+            <div style="display:flex;gap:7px;justify-content:flex-end;margin-top:7px;">
+              <button class="res-mini-btn" data-c="no" type="button">Giữ lại</button>
+              <button class="res-mini-btn danger" data-c="yes" type="button">Xác nhận</button>
+            </div>
+          </div>
+        `;
+        evictWrap.querySelector('[data-c="no"]')?.addEventListener('click', () => {
+          evictWrap.innerHTML = '';
+          evictWrap.appendChild(evictBtn);
+        });
+        evictWrap.querySelector('[data-c="yes"]')?.addEventListener('click', () => evictResidentPolitely(lot.id));
+      });
+      evictWrap.appendChild(evictBtn);
+      box.appendChild(evictWrap);
+    }
+
+    anchorEl?.insertAdjacentElement('afterend', box);
   }
 
-  function observeBuildingInspector() {
-    const insp = document.getElementById('bldInspector');
-    if (!insp) return;
-    const observer = new MutationObserver(() => {
-      enhanceBuildingInspector();
-    });
-    observer.observe(insp, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  function refreshHouseCardTenantSection() {
+    const old = document.querySelector('#upHouseCard [data-res-enhanced="1"], #bldInspector [data-res-enhanced="1"]');
+    if (old) old.remove();
+    enhanceHouseCard();
   }
 
-  // Bảo đảm CozyBridge.isAnyModalOpen nhận diện thêm 2 modal mới để khóa phím di chuyển khi đang xem
+  function observeHouseCards() {
+    for (const id of ['upHouseCard', 'bldInspector']) {
+      const el = document.getElementById(id);
+      if (!el || el._resObserved) continue;
+      el._resObserved = true;
+      const obs = new MutationObserver(() => enhanceHouseCard());
+      obs.observe(el, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
+
   function hookModalOpenCheck() {
     if (!global.CozyBridge || typeof global.CozyBridge.isAnyModalOpen !== 'function') return;
     if (global.CozyBridge._resModalHooked) return;
@@ -2100,9 +2415,10 @@
   }
 
   // ==========================================================================
-  // 11. VÒNG LẶP CẬP NHẬT ĐỘC LẬP & KHỞI TẠO
+  // 11. VÒNG LẶP CẬP NHẬT & KHỞI TẠO MODULE
   // ==========================================================================
   let lastTs = 0;
+
   function residentLoop(ts) {
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
@@ -2114,48 +2430,51 @@
   }
 
   function initResidents() {
-    installSpriteHook();
     injectUIAndStyles();
     hookModalOpenCheck();
     updateClockPill();
     updateFeedBadge();
 
-    // Đợi building.js dựng xong #bldInspector (nếu gọi cùng DOMContentLoaded)
-    const waitAndBind = (attempts = 0) => {
-      if (document.getElementById('bldInspector') && global.BuildingEngine) {
-        observeBuildingInspector();
-        const st = global.BuildingEngine.getState();
-        lastBuildingSnapshot = takeBuildingSnapshot(st);
-        syncResidentIncomeToOfflineRate();
+    const waitReady = (tries = 0) => {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas?.getContext?.('2d');
+      // Đợi upgrades.js & town-map.js gắn xong hook canvas trước để thứ tự vẽ chuẩn 100%
+      const upReady = !global.UpgradesEngine || Boolean(ctx?._upgradesHooked) || tries > 22;
+
+      if (canvas && global.BuildingEngine && upReady) {
+        installCanvasAndSpriteHooks();
+        observeHouseCards();
+        enhanceHouseCard();
         if (resData.feedPosts.length === 0) {
-          generateContextualPost(st, false);
+          generateContextualPost(false);
         }
-      } else if (attempts < 40) {
-        setTimeout(() => waitAndBind(attempts + 1), 60);
+      } else if (tries < 60) {
+        setTimeout(() => waitReady(tries + 1), 50);
       }
     };
-    waitAndBind();
+    waitReady();
 
     requestAnimationFrame(residentLoop);
   }
 
-  // Gắn hook sprite ngay lập tức trước khung hình đầu tiên của building.js
-  installSpriteHook();
-
-  // Xuất API sạch ra global
+  // Xuất API sạch ra global (giữ nguyên tên biến & hàm để không lỗi events.js)
   global.RESIDENT_PROFILES = RESIDENT_PROFILES;
   global.ResidentsEngine = {
     PROFILES: RESIDENT_PROFILES,
+    HIREABLE_PROFILES,
     CONFIG: RESIDENTS_CONFIG,
     getProfile: (id) => PROFILE_MAP.get(id) || null,
     getTimeInfo,
     getActors: () => scheduledActors,
+    getHouseTenant: getHouseTenantId,
+    getBudgetStatus,
+    waiveExtraFees,
     openCandidatesModal,
     closeCandidatesModal,
     openFeedModal,
     closeFeedModal,
     evictResidentPolitely,
-    generatePostNow: () => generateContextualPost(global.BuildingEngine?.getState?.(), true),
+    generatePostNow: () => generateContextualPost(true),
   };
 
   if (document.readyState === 'loading') {
