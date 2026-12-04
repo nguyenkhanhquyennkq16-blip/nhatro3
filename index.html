@@ -2417,6 +2417,179 @@ kbd {
       font-weight: 800;
       color: #5C4B43;
     }
+
+    /* =========================================================
+       STYLE BỔ SUNG BƯỚC 7: GÓC TÂM SỰ, HỒ SƠ CÂU CHUYỆN & PHÍM H NGẮM CẢNH
+    ========================================================= */
+    #modalStoryConfession,
+    #modalResidentProfile {
+      z-index: 145;
+    }
+
+    .story-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      background-color: #FAF6F0;
+      border: 1.6px solid #5C4B43;
+      border-radius: 16px;
+      box-shadow: 0 2px 0 #E6D5C3;
+    }
+
+    .story-quote {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #5C4B43;
+    }
+
+    .story-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .story-opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1.6px solid #5C4B43;
+      background-color: #FFFDF9;
+      box-shadow: 0 2px 0 #E6D5C3;
+      color: #5C4B43;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.12s ease;
+    }
+
+    .story-opt-btn:hover {
+      transform: translateY(-1px);
+      background-color: #F3ECE1;
+      box-shadow: 0 3px 0 #DFCBB6;
+    }
+
+    .story-opt-btn:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .story-opt-1 {
+      background-color: #F4FAF2;
+    }
+
+    .story-opt-2 {
+      background-color: #FDF9EA;
+    }
+
+    .story-opt-3 {
+      background-color: #FDF5F5;
+    }
+
+    .story-opt-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .story-opt-text strong {
+      font-family: 'Nunito', 'Be Vietnam Pro', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #5C4B43;
+    }
+
+    .story-opt-text span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #7A675D;
+      line-height: 1.35;
+    }
+
+    .story-reward-banner {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background-color: #EDF6EA;
+      border: 1.6px solid #5C4B43;
+      font-family: 'Nunito', 'Be Vietnam Pro', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #3E5E36;
+      text-align: center;
+    }
+
+    .story-chapters-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .story-chapter-item {
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1.6px solid #5C4B43;
+      background-color: #FAF6F0;
+      box-shadow: 0 2px 0 #E6D5C3;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .story-chapter-item.is-unlocked {
+      background-color: #F4FAF2;
+    }
+
+    .story-chapter-item.is-locked {
+      background-color: #F3ECE1;
+      border-style: dashed;
+      opacity: 0.82;
+    }
+
+    .story-gifts-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.6px solid #5C4B43;
+      background-color: #FAF6F0;
+      box-shadow: 0 2px 0 #E6D5C3;
+    }
+
+    /* Chế độ Ngắm Cảnh (Phím H ẩn/hiện toàn bộ HUD mượt mà) */
+    .hud-header,
+    .floor-rail,
+    .zoom-cluster {
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    body.hud-hidden .hud-header {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-18px);
+    }
+
+    body.hud-hidden .floor-rail {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-18px, -50%);
+    }
+
+    body.hud-hidden .selection-bar,
+    body.hud-hidden .zoom-cluster,
+    body.hud-hidden .vocab-drawer {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px);
+    }
+
+    @media (max-width: 640px) {
+      .story-opt-btn {
+        flex-wrap: wrap;
+      }
+    }
   </style>
 </head>
 <body>
@@ -4927,6 +5100,476 @@ kbd {
     }
   ];
 
+
+  // ---------------- DỮ LIỆU GÓC TÂM SỰ & CÂU CHUYỆN CƯ DÂN (3 CHƯƠNG / NGƯỜI) ----------------
+  const RESIDENT_STORIES = {
+    0: [ // Bé Thảo - Sinh viên đại học
+      {
+        title: 'Chương 1: Đêm ôn thi giữa kỳ',
+        confession: 'Chủ nhà ơi, tuần sau mình thi giữa kỳ môn Tiếng Anh học thuật mà vẫn còn rối phần từ vựng quá. Đêm nào ngồi bàn học cũng thấy hơi áp lực...',
+        summary: 'Bé Thảo chia sẻ nỗi lo trước kỳ thi giữa kỳ và tìm lại nhịp học đều đặn bên góc bàn học ấm áp.',
+        opt1: 'Chia nhỏ mỗi ngày 15 từ kèm ví dụ thực tế nhé!',
+        opt2: 'Cố lên Thảo ơi, bạn chăm chỉ thế chắc chắn sẽ làm tốt!',
+        opt3: 'Nhớ pha trà ấm và đừng thức khuya quá nhé.',
+        reply1: 'Ôi lời khuyên trúng ý quá! Mình thấy nhẹ đầu hẳn, cảm ơn Chủ nhà nhiều lắm!',
+        reply2: 'Nghe Chủ nhà động viên là mình có thêm động lực học tiếp ngay!',
+        reply3: 'Cảm ơn Chủ nhà đã hỏi thăm, mình sẽ đi pha một tách trà ấm đây.',
+        gift: { icon: '🔖', name: 'Bookmark hoa khô ép tay' }
+      },
+      {
+        title: 'Chương 2: Điểm A đầu tiên',
+        confession: 'Hôm nay cô giáo trả bài luận rồi nè! Nhờ luyện từ vựng đều đặn mỗi tối mà mình được điểm cao nhất lớp, vui đến mức muốn kể ngay với Chủ nhà!',
+        summary: 'Bé Thảo vui mừng khoe đạt điểm A đầu tiên và biết ơn khoảng không gian yên tĩnh của căn hộ.',
+        opt1: 'Tuyệt vời! Hãy ghi chú lại các cụm từ hay để dùng cho bài sau.',
+        opt2: 'Chúc mừng Thảo nha, thành quả hoàn toàn xứng đáng!',
+        opt3: 'Hôm nay tự thưởng một bữa ngon nhé!',
+        reply1: 'Mình vừa mở sổ tay ghi lại ngay rồi nè, gửi Chủ nhà món quà nhỏ chung vui nha!',
+        reply2: 'Hihi cảm ơn Chủ nhà, sống ở đây vui thật sự luôn!',
+        reply3: 'Dạ tối nay mình sẽ mua bánh ngọt ăn mừng một chút.',
+        gift: { icon: '📒', name: 'Sổ tay từ vựng pastel' }
+      },
+      {
+        title: 'Chương 3: Ước mơ làm cô giáo',
+        confession: 'Sau kỳ học này mình nhận ra mình cực kỳ thích giảng bài cho các bạn nhỏ. Mình đang ấp ủ ước mơ sau này trở thành một cô giáo tiếng Anh thật dịu dàng.',
+        summary: 'Bé Thảo tìm thấy định hướng tương lai: trở thành cô giáo tiếng Anh truyền cảm hứng.',
+        opt1: 'Hãy thử lập một góc học nhỏ và luyện giảng bài mỗi tuần xem sao!',
+        opt2: 'Chủ nhà tin chắc Thảo sẽ là cô giáo được học trò thương nhất!',
+        opt3: 'Ước mơ đẹp lắm, cứ đi từng bước thật vững nhé.',
+        reply1: 'Chủ nhà nói đúng quá! Mình tặng Chủ nhà chậu sen đá nhỏ thay lời cảm ơn suốt thời gian qua.',
+        reply2: 'Nghe câu này thấy ấm lòng vô cùng, cảm ơn Chủ nhà đã luôn lắng nghe!',
+        reply3: 'Cảm ơn Chủ nhà nhiều nha, mình sẽ cố gắng hết mình.',
+        gift: { icon: '🪴', name: 'Chậu sen đá bàn học' }
+      }
+    ],
+    1: [ // Cậu Nam - Lập trình viên
+      {
+        title: 'Chương 1: Dòng bug lúc nửa đêm',
+        confession: 'Mấy hôm nay dự án gấp quá, có một lỗi nhỏ tìm mãi chưa ra. Đầu óc cứ quay mòng mòng bên màn hình laptop suốt từ chiều...',
+        summary: 'Cậu Nam gặp áp lực khi sửa lỗi dự án xuyên tối và học cách dừng lại hít thở.',
+        opt1: 'Rời màn hình 10 phút ra ban công hít gió rồi quay lại nhìn sẽ sáng ra ngay.',
+        opt2: 'Bình tĩnh nhé Nam, lỗi khó mấy rồi cậu cũng xử lý gọn thôi!',
+        opt3: 'Nhớ nghỉ mắt một chút cho đỡ mỏi nha.',
+        reply1: 'Quá chuẩn! Vừa đứng dậy giãn cơ một lát mình chợt nghĩ ra nguyên nhân ngay!',
+        reply2: 'Cảm ơn Chủ nhà, nghe vậy tự dưng thấy đỡ căng thẳng hẳn.',
+        reply3: 'Ừa mình sẽ tắt máy nghỉ mắt 5 phút đây.',
+        gift: { icon: '☕', name: 'Cốc giữ nhiệt cà phê sữa' }
+      },
+      {
+        title: 'Chương 2: Ứng dụng đầu tay',
+        confession: 'Cuối cùng bản web nhỏ mình tự code lúc rảnh cũng chạy mượt rồi! Mình định làm thêm một tính năng nhắc học tập dễ thương cho cả khu chung cư dùng.',
+        summary: 'Cậu Nam hoàn thiện ứng dụng cá nhân đầu tay và hào hứng chia sẻ với mọi người.',
+        opt1: 'Thêm phím tắt điều hướng nhanh và tông màu kem dịu mắt sẽ rất ghi điểm đấy!',
+        opt2: 'Đỉnh quá Nam ơi, cả tòa nhà chắc chắn sẽ mê tít!',
+        opt3: 'Khi nào ra mắt nhớ cho Chủ nhà dùng thử nhé.',
+        reply1: 'Ý tưởng phím tắt + tông màu dịu mắt quá đỉnh! Tặng Chủ nhà chiếc móc khóa nhỏ kỷ niệm nha.',
+        reply2: 'Cảm ơn Chủ nhà ủng hộ, mình có thêm cảm hứng hoàn thiện nốt đây!',
+        reply3: 'Nhất định rồi, Chủ nhà sẽ là người test đầu tiên!',
+        gift: { icon: '⌨️', name: 'Keycap gỗ khắc hình ngôi nhà' }
+      },
+      {
+        title: 'Chương 3: Cân bằng công việc & cuộc sống',
+        confession: 'Từ hồi chuyển về đây, mỗi chiều mình đều xuống sảnh uống cà phê với hàng xóm thay vì ôm máy cả ngày. Thấy cuộc sống dễ chịu hơn trước rất nhiều.',
+        summary: 'Cậu Nam tìm được sự cân bằng giữa lập trình và những buổi trò chuyện ấm áp cùng hàng xóm.',
+        opt1: 'Giữ nhịp sống cân bằng thế này sẽ giúp cậu sáng tạo bền bỉ lâu dài.',
+        opt2: 'Thấy Nam vui và khỏe hơn mỗi ngày là Chủ nhà mừng nhất!',
+        opt3: 'Chiều rảnh lại xuống gác cà phê nhé.',
+        reply1: 'Đúng thật, có một nơi ở ấm cúng như nhà mình thật đáng quý. Tặng Chủ nhà chiếc đèn bàn mini nhé!',
+        reply2: 'Cảm ơn Chủ nhà đã xây dựng một khu căn hộ dễ thương đến thế!',
+        reply3: 'Dạ chiều nay mình sẽ xuống sớm làm một ly.',
+        gift: { icon: '💡', name: 'Đèn LED đọc sách ánh vàng' }
+      }
+    ],
+    2: [ // Sương - Họa sĩ tóc hồng
+      {
+        title: 'Chương 1: Thiếu cảm hứng màu sắc',
+        confession: 'Mấy ngày nay mình ngồi trước khung tranh trắng mà chưa tìm ra bảng màu ưng ý cho bộ minh họa mới. Cảm giác cứ bị chững lại sao ấy...',
+        summary: 'Sương vượt qua giai đoạn bí ý tưởng nhờ quan sát ánh nắng chiều trên ban công hoa.',
+        opt1: 'Thử vẽ lại ánh đèn vàng buổi tối và những khóm hoa ban công xem sao!',
+        opt2: 'Cứ thả lỏng đi Sương, cảm hứng đẹp luôn đến lúc mình bình yên nhất!',
+        opt3: 'Ngâm mình thư giãn một chút rồi vẽ tiếp nhé.',
+        reply1: 'Ánh đèn vàng trên nền kem pastel — ý tưởng tuyệt vời quá! Cảm ơn Chủ nhà!',
+        reply2: 'Nghe dịu lòng thật sự, mình sẽ đi dạo một vòng sân vườn lấy cảm hứng.',
+        reply3: 'Ừa tối nay mình sẽ ngâm bồn thư giãn một lát.',
+        gift: { icon: '🎨', name: 'Bức ký họa màu nước mini' }
+      },
+      {
+        title: 'Chương 2: Triển lãm góc phố',
+        confession: 'Tiệm sách gần đây vừa mời mình treo 5 bức tranh màu nước nhỏ vào cuối tuần này! Mình vừa hồi hộp vừa háo hức quá đi mất.',
+        summary: 'Sương nhận được lời mời trưng bày bộ tranh pastel đầu tiên tại tiệm sách nhỏ.',
+        opt1: 'Hãy viết thêm một dòng ghi chú ngắn dưới mỗi tranh để người xem hiểu câu chuyện nhé!',
+        opt2: 'Chúc mừng Sương! Tranh của bạn dịu mắt và có hồn lắm luôn!',
+        opt3: 'Cuối tuần Chủ nhà sẽ ghé ủng hộ nhé.',
+        reply1: 'Gợi ý ghi chú nhỏ tinh tế quá! Mình gửi Chủ nhà tấm bưu thiếp tự vẽ làm kỷ niệm nha.',
+        reply2: 'Cảm ơn Chủ nhà nhiều, mình bớt run hẳn rồi nè!',
+        reply3: 'Hẹn Chủ nhà cuối tuần nhé, vui quá!',
+        gift: { icon: '🖼️', name: 'Bưu thiếp vẽ tòa nhà ban công hoa' }
+      },
+      {
+        title: 'Chương 3: Cuốn sách tranh của riêng mình',
+        confession: 'Triển lãm nhỏ thành công hơn mong đợi, có nhà xuất bản còn hỏi mình về dự án sách tranh chủ đề cuộc sống hàng xóm dịu êm nữa đó!',
+        summary: 'Sương chính thức bắt đầu dự án sách tranh lấy cảm hứng từ chính những người hàng xóm thân thương.',
+        opt1: 'Đưa hình ảnh các cư dân trò chuyện ở sảnh và dây đèn sân thượng vào sách nhé!',
+        opt2: 'Quá tự hào về Sương! Cả khu căn hộ sẽ là fan cứng của cuốn sách!',
+        opt3: 'Chúc dự án mới thật suôn sẻ nhé.',
+        reply1: 'Chắc chắn rồi, Chủ nhà cũng sẽ xuất hiện trong một trang thật xinh đó! Tặng Chủ nhà hộp màu mini này.',
+        reply2: 'Hihi cảm ơn Chủ nhà đã luôn tin tưởng mình từ ngày đầu!',
+        reply3: 'Cảm ơn Chủ nhà nhiều nha!',
+        gift: { icon: '🌸', name: 'Tranh đóng khung Hoa Ban Công' }
+      }
+    ],
+    3: [ // Leo - Nhạc công tóc vàng
+      {
+        title: 'Chương 1: Giai điệu còn dang dở',
+        confession: 'Mình đang viết một bản acoustic nhẹ cho buổi tối mà đoạn điệp khúc nghe vẫn chưa đủ ấm áp. Không biết mọi người ở đây thích nghe kiểu nhạc nào nhỉ?',
+        summary: 'Leo tìm thấy giai điệu mộc mạc cho ca khúc acoustic mới nhờ gợi ý từ Chủ nhà.',
+        opt1: 'Thử nhịp chậm êm ái như tiếng gió chiều và tách trà ấm buổi tối xem!',
+        opt2: 'Nhạc của Leo lúc nào cũng dễ thương, cứ viết theo cảm xúc thật là hay nhất!',
+        opt3: 'Tối rảnh đàn cho mọi người nghe thử nhé.',
+        reply1: 'Nhịp chậm êm dịu — đúng thứ mình đang tìm! Cảm ơn Chủ nhà nhiều lắm!',
+        reply2: 'Cảm ơn Chủ nhà đã tiếp thêm tự tin cho mình!',
+        reply3: 'Ok luôn, tối nay mình sẽ dạo vài hợp âm nhẹ.',
+        gift: { icon: '🎵', name: 'Miếng gảy đàn gỗ khắc nốt nhạc' }
+      },
+      {
+        title: 'Chương 2: Buổi hòa nhạc sân thượng',
+        confession: 'Hôm qua mấy hàng xóm nghe mình tập đàn liền rủ cuối tuần mở một buổi hát acoustic nhỏ dưới dây đèn sân thượng. Nghĩ thôi đã thấy vui rồi!',
+        summary: 'Leo chuẩn bị đêm nhạc acoustic thân mật dưới ánh đèn vàng sân thượng.',
+        opt1: 'Chọn 3 bài êm dịu để mọi người cùng ngân nga theo sẽ cực kỳ gắn kết!',
+        opt2: 'Ý tưởng tuyệt vời, Chủ nhà ủng hộ hết mình luôn!',
+        opt3: 'Nhớ giữ giọng cẩn thận nhé Leo.',
+        reply1: 'Quá hợp lý! Mình tặng Chủ nhà bản thu demo đầu tiên làm kỷ niệm nhé!',
+        reply2: 'Yeah! Có Chủ nhà cổ vũ thì đêm nhạc chắc chắn ấm cúng lắm!',
+        reply3: 'Cảm ơn Chủ nhà, mình đang uống trà mật ong giữ giọng đây.',
+        gift: { icon: '💿', name: 'Đĩa CD Acoustic Ban Công' }
+      },
+      {
+        title: 'Chương 3: Bản nhạc "Ngôi Nhà Nhỏ"',
+        confession: 'Mình vừa hoàn thành xong ca khúc mang tên "Ngôi Nhà Nhỏ" viết tặng riêng cho khu căn hộ mình. Cảm ơn vì đã cho mình một nơi thật nhiều cảm hứng.',
+        summary: 'Leo sáng tác ca khúc "Ngôi Nhà Nhỏ" như món quà tri ân cả khu chung cư.',
+        opt1: 'Hãy thu âm thêm tiếng lá xào xạc ngoài sân vườn để bản nhạc thật sống động!',
+        opt2: 'Cảm động quá Leo ơi, cả tòa nhà chắc chắn sẽ nhớ mãi bài hát này!',
+        opt3: 'Thật vui khi có tiếng nhạc của Leo mỗi chiều.',
+        reply1: 'Ý tưởng thu âm thanh tự nhiên quá nghệ! Gửi tặng Chủ nhà chiếc hộp nhạc gỗ nhỏ nha.',
+        reply2: 'Cảm ơn Chủ nhà thật nhiều vì luôn tạo không khí ấm áp ở đây!',
+        reply3: 'Mình cũng thấy may mắn lắm khi được sống ở đây.',
+        gift: { icon: '🎼', name: 'Hộp nhạc gỗ lên dây cót' }
+      }
+    ],
+    4: [ // Bà Lan - Nghệ nhân trà đạo
+      {
+        title: 'Chương 1: Ấm trà sen đầu mùa',
+        confession: 'Cháu à, bà vừa ướp được mẻ trà sen đầu mùa thơm lắm, mà sợ mấy đứa trẻ bận rộn không có thời gian ngồi nhấp một chén trà chậm rãi...',
+        summary: 'Bà Lan chia sẻ niềm yêu thích pha trà sen và kết nối với các cư dân trẻ.',
+        opt1: 'Bà đặt một ấm trà nhỏ ở Gác Cà Phê & Sách T0, các bạn trẻ sẽ mê lắm đấy ạ!',
+        opt2: 'Trà bà pha thơm nhất khu này, ai nếm thử cũng thích mê luôn ạ!',
+        opt3: 'Chiều rảnh cháu sẽ sang uống trà với bà nhé.',
+        reply1: 'Cháu nói phải lắm! Để bà pha sẵn một bình ấm mang xuống sảnh, gửi cháu gói trà thơm nè.',
+        reply2: 'Cháu khéo động viên bà quá, nghe mà vui trong bụng!',
+        reply3: 'Ừa chiều cháu ghé nha, bà để dành bánh đậu xanh.',
+        gift: { icon: '🍵', name: 'Hũ trà sen ướp thủ công' }
+      },
+      {
+        title: 'Chương 2: Lớp pha trà cuối tuần',
+        confession: 'Mấy cô cậu hàng xóm khen trà ngon quá nên cuối tuần hay sang hỏi bà cách canh nước nóng. Tự dưng bà thấy mình trẻ ra mấy tuổi luôn cháu ạ!',
+        summary: 'Bà Lan mở buổi hướng dẫn pha trà nhỏ ấm cúng giúp cư dân thư giãn cuối tuần.',
+        opt1: 'Bà viết mấy mẹo nhỏ ra thẻ giấy để mọi người mang về phòng thực hành nữa ạ!',
+        opt2: 'Thấy bà vui khỏe và nhiều bạn mới như vậy cháu mừng lắm!',
+        opt3: 'Bà nhớ nghỉ ngơi đừng đứng lâu quá nhé.',
+        reply1: 'Ý hay quá, bà sẽ nắn nót viết từng tấm thẻ. Tặng cháu chiếc chén gốm nhỏ bà rất quý!',
+        reply2: 'Nhờ khu căn hộ này ai cũng hiền hòa, tình cảm đó cháu.',
+        reply3: 'Bà biết rồi, bà ngồi pha từ tốn thôi cháu đừng lo.',
+        gift: { icon: '🏺', name: 'Chén trà gốm men kem' }
+      },
+      {
+        title: 'Chương 3: Vườn thảo mộc nhỏ',
+        confession: 'Bà đang ươm mấy chậu bạc hà và hoa cúc nhỏ để tặng mỗi tầng một chậu, đi ngang hành lang ngửi thấy mùi thơm nhẹ là hết mệt liền.',
+        summary: 'Bà Lan lan tỏa hương thơm thảo mộc khắp các hành lang tòa nhà.',
+        opt1: 'Mình đặt ở ban công đón nắng sáng thì hoa cúc sẽ nở rực rỡ suốt mùa ạ!',
+        opt2: 'Bà chu đáo quá, cả tòa nhà ai cũng thương bà Lan hết!',
+        opt3: 'Để cháu phụ bà mang chậu lên các tầng nhé.',
+        reply1: 'Chuẩn quá cháu ơi! Tặng cháu túi thơm hoa cúc đặt cạnh gối ngủ cho thật ngon giấc.',
+        reply2: 'Nghe cháu nói mà lòng ấm áp quá chừng!',
+        reply3: 'Cảm ơn cháu ngoan của bà nhé.',
+        gift: { icon: '🌼', name: 'Túi thơm hoa cúc dịu giấc' }
+      }
+    ],
+    5: [ // Anh Bảo - Anh thợ kỹ thuật
+      {
+        title: 'Chương 1: Chiếc bóng đèn hành lang',
+        confession: 'Chủ nhà ơi, hôm nay mình kiểm tra lại toàn bộ đường điện và dây đèn sân thượng. Có vài bóng hơi chập chờn nên mình muốn chỉnh lại cho tối nay sáng thật đều.',
+        summary: 'Anh Bảo tỉ mỉ bảo dưỡng hệ thống đèn vàng giúp tòa nhà lung linh mỗi tối.',
+        opt1: 'Anh chỉnh sang ánh sáng vàng dịu ấm áp sẽ giúp mọi người đỡ mỏi mắt lắm đấy!',
+        opt2: 'Có anh Bảo chăm chút thế này tòa nhà yên tâm tuyệt đối luôn!',
+        opt3: 'Anh làm thong thả kẻo mệt nhé.',
+        reply1: 'Chuẩn bài luôn! Ánh vàng ấm vừa sang vừa dịu mắt, gửi Chủ nhà chiếc móc khóa cờ-lê mini nhé!',
+        reply2: 'Cảm ơn Chủ nhà, nghe mát lòng mát dạ liền!',
+        reply3: 'Ok Chủ nhà, xong dây này mình nghỉ uống nước ngay.',
+        gift: { icon: '🔧', name: 'Móc khóa dụng cụ mini xinh' }
+      },
+      {
+        title: 'Chương 2: Tự đóng kệ gỗ tặng hàng xóm',
+        confession: 'Cuối tuần rảnh tay, mình gom mấy thanh gỗ thừa đóng thử chiếc kệ sách mini. Không ngờ đóng xong nhìn xinh phết, định làm thêm vài cái cho phòng mới.',
+        summary: 'Anh Bảo trổ tài mộc đóng kệ gỗ pastel tặng thêm cho các căn hộ.',
+        opt1: 'Bo tròn các góc kệ và phủ lớp dầu gỗ mờ sẽ cực hợp phong cách tòa nhà mình!',
+        opt2: 'Khéo tay quá anh Bảo ơi, nhìn chắc chắn mà ấm cúng cực kỳ!',
+        opt3: 'Khi nào xong cho em ngắm với nhé.',
+        reply1: 'Đúng gu luôn, bo tròn góc vừa an toàn vừa mềm mại! Tặng Chủ nhà chiếc đế lót ly gỗ tự làm nè.',
+        reply2: 'Haha cảm ơn Chủ nhà khen, mình có hứng làm thêm rồi đó!',
+        reply3: 'Nhất định rồi, chút nữa mình đem xuống khoe ngay!',
+        gift: { icon: '🪵', name: 'Đế lót ly gỗ bo tròn thủ công' }
+      },
+      {
+        title: 'Chương 3: Người giữ nhịp bình yên',
+        confession: 'Làm kỹ thuật đi nhiều nơi rồi mà chưa thấy chỗ nào mọi người thân thiện như ở đây. Ai nhờ sửa vặt xong cũng dúi cho ly trà hay miếng bánh, vui thật sự.',
+        summary: 'Anh Bảo cảm nhận tình hàng xóm ấm áp và coi khu căn hộ như gia đình thứ hai.',
+        opt1: 'Chính sự nhiệt tình của anh đã giúp mọi người ở đây gắn kết với nhau hơn đấy!',
+        opt2: 'Cả tòa nhà đều rất quý anh Bảo, ở đây lâu dài nhé anh!',
+        opt3: 'Tối nay làm một ly trà ấm ở sảnh nha anh.',
+        reply1: 'Nghe Chủ nhà nói mà ấm lòng quá! Tặng Chủ nhà mô hình đèn lồng gỗ mini mình tự chế nhé.',
+        reply2: 'Chắc chắn ở lâu dài rồi Chủ nhà ơi!',
+        reply3: 'Hẹn tối nay dưới sảnh nhé!',
+        gift: { icon: '🏮', name: 'Đèn lồng gỗ mini handmade' }
+      }
+    ],
+    6: [ // Chú Hải - Biên tập viên sách
+      {
+        title: 'Chương 1: Bản thảo cuốn tiểu thuyết',
+        confession: 'Chú đang biên tập một cuốn sách nhỏ về những câu chuyện đời thường mà thấy nhịp văn đoạn mở đầu còn hơi khô khan, chưa gợi được cảm giác gần gũi.',
+        summary: 'Chú Hải tìm được giọng văn ấm áp cho bản thảo sách nhờ góc nhìn đời thường.',
+        opt1: 'Chú mở đầu bằng khung cảnh buổi sáng nắng nhẹ và mùi cà phê ngoài hành lang thử xem!',
+        opt2: 'Với kinh nghiệm của chú Hải thì bản thảo này chắc chắn sẽ chạm tới người đọc!',
+        opt3: 'Chú nhớ nghỉ tay uống nước cho đỡ mỏi mắt nhé.',
+        reply1: 'Chi tiết nắng sáng và hương cà phê đắt giá quá! Cảm ơn Chủ nhà, tặng cháu chiếc kẹp sách đồng nhé.',
+        reply2: 'Cảm ơn lời động viên ấm áp của Chủ nhà!',
+        reply3: 'Ừa chú vừa pha tách trà nóng xong đây.',
+        gift: { icon: '📖', name: 'Kẹp sách bằng đồng cổ điển' }
+      },
+      {
+        title: 'Chương 2: Góc đọc sách Tầng Trệt',
+        confession: 'Chú thấy Gác Cà Phê & Sách dưới sảnh yên tĩnh quá, chú định góp thêm vài cuốn sách hay từ tủ sách riêng để cư dân mượn đọc miễn phí.',
+        summary: 'Chú Hải quyên góp sách hay cho Thư Viện Chung tầng trệt.',
+        opt1: 'Mình gắn thêm mẩu giấy nhỏ để người đọc trước viết lời nhắn cho người đọc sau nhé chú!',
+        opt2: 'Tấm lòng của chú tuyệt vời quá, các bạn trẻ sẽ thích mê!',
+        opt3: 'Cảm ơn chú Hải rất nhiều ạ.',
+        reply1: 'Ý tưởng "lời nhắn trong trang sách" lãng mạn quá! Tặng Chủ nhà cuốn tuyển tập truyện ngắn có chữ ký nhé.',
+        reply2: 'Thấy mọi người thích đọc sách là chú vui lắm rồi!',
+        reply3: 'Có gì đâu cháu, chia sẻ tri thức là niềm vui mà.',
+        gift: { icon: '📚', name: 'Tuyển tập truyện ngắn bìa vải' }
+      },
+      {
+        title: 'Chương 3: Cuốn sách ra mắt',
+        confession: 'Cuốn sách chú biên tập vừa in xong đợt đầu rồi! Trang lời cảm ơn chú có nhắc đến "một khu căn hộ ban công hoa đầy nắng" đó nhé.',
+        summary: 'Cuốn sách của chú Hải xuất bản thành công với lời tri ân gửi tới khu căn hộ.',
+        opt1: 'Mình trưng một bản ngay quầy Lễ Tân để ai ghé thăm cũng được đọc những trang đầu nhé chú!',
+        opt2: 'Chúc mừng chú Hải! Đúng là niềm tự hào của cả khu căn hộ mình!',
+        opt3: 'Cháu sẽ mua ngay một cuốn để đọc tối nay.',
+        reply1: 'Chú vinh dự quá! Bản in đặc biệt đầu tiên này chú xin gửi tặng riêng Chủ nhà lưu niệm.',
+        reply2: 'Cảm ơn Chủ nhà đã luôn giữ cho nơi này sự bình yên tuyệt đẹp!',
+        reply3: 'Không cần mua đâu, chú để dành tặng cháu một cuốn rồi!',
+        gift: { icon: '✒️', name: 'Bút máy ngòi êm màu nâu gỗ' }
+      }
+    ],
+    7: [ // Mochi - Thợ làm bánh ngọt
+      {
+        title: 'Chương 1: Công thức bánh kem dâu',
+        confession: 'Mình đang thử công thức bánh bông lan kem dâu ít ngọt mà lớp kem đánh lên vẫn hơi lỏng. Làm sao cho bánh vừa mềm vừa thơm dịu đây ta?',
+        summary: 'Mochi hoàn thiện công thức bánh kem dâu ít ngọt thơm mềm.',
+        opt1: 'Làm lạnh âu đánh kem trước 15 phút và thêm chút vỏ chanh bào sẽ thơm dịu lắm!',
+        opt2: 'Mochi khéo tay sẵn rồi, thử thêm một mẻ nữa là hoàn hảo ngay!',
+        opt3: 'Khi nào ra lò cho Chủ nhà ngửi ké mùi thơm nhé.',
+        reply1: 'Woa bí kíp làm lạnh âu chuẩn không cần chỉnh! Tặng Chủ nhà hộp bánh quy bơ mới nướng nè!',
+        reply2: 'Hihi cảm ơn Chủ nhà cổ vũ, mình vào bếp thử ngay đây!',
+        reply3: 'Chắc chắn có phần cho Chủ nhà luôn nha!',
+        gift: { icon: '🍪', name: 'Hũ bánh quy bơ hình gấu' }
+      },
+      {
+        title: 'Chương 2: Quầy bánh mini cuối tuần',
+        confession: 'Sáng nay mình mang mấy hộp bánh xuống sảnh mời hàng xóm, ai cũng khen ngon và đặt làm cho cuối tuần. Mình vui tới mức cười suốt từ sáng!',
+        summary: 'Những chiếc bánh pastel của Mochi trở thành món khoái khẩu của cả tòa nhà.',
+        opt1: 'Gói bánh bằng giấy kraft buộc dây ruy-băng pastel sẽ xinh như quà tặng luôn!',
+        opt2: 'Chúc mừng Mochi nha, tiệm bánh nhỏ sắp nổi tiếng nhất khu rồi!',
+        opt3: 'Nhớ giữ sức khỏe đừng đứng nướng quá khuya nhé.',
+        reply1: 'Đúng gu của mình luôn! Gửi Chủ nhà chiếc tạp dề thêu hình dâu tây nhỏ làm kỷ niệm nha.',
+        reply2: 'Cảm ơn Chủ nhà nhiều lắm, vui ghê!',
+        reply3: 'Dạ mình làm vừa đủ để bánh luôn tươi ngon ạ.',
+        gift: { icon: '🍓', name: 'Bánh cupcake dâu pastel' }
+      },
+      {
+        title: 'Chương 3: Hương bánh ấm cả hành lang',
+        confession: 'Mình nhận ra hạnh phúc lớn nhất của người làm bánh là thấy mọi người mỉm cười khi thưởng thức. Ở khu căn hộ này ngày nào cũng tràn ngập nụ cười.',
+        summary: 'Mochi tìm thấy niềm hạnh phúc trọn vẹn khi mang hương vị ngọt ngào đến từng gia đình.',
+        opt1: 'Mỗi mùa mình sáng tạo một vị bánh theo hoa quả mùa đó sẽ thú vị lắm Mochi!',
+        opt2: 'Cảm ơn Mochi đã mang hương thơm ngọt ngào tới cho mọi người!',
+        opt3: 'Chúc Mochi lúc nào cũng vui vẻ như hôm nay nhé.',
+        reply1: 'Mùa hè bánh đào, mùa thu bánh hạt dẻ — nghe đã thấy mê! Tặng Chủ nhà sổ công thức mini nha.',
+        reply2: 'Cảm ơn Chủ nhà đã luôn đồng hành cùng mình!',
+        reply3: 'Cảm ơn Chủ nhà nhiều ạ!',
+        gift: { icon: '🧁', name: 'Sổ công thức bánh ngọt viết tay' }
+      }
+    ],
+    8: [ // Minh Khôi - Kiến trúc sư
+      {
+        title: 'Chương 1: Bản vẽ ban công nắng sớm',
+        confession: 'Mình đang thiết kế một dự án nhà ở xanh nhưng vẫn phân vân cách bố trí cửa sổ sao cho đón được nắng sáng mà buổi trưa không bị chói mắt.',
+        summary: 'Minh Khôi hoàn thiện giải pháp cửa sổ rèm 2 lớp đón nắng dịu cho công trình mới.',
+        opt1: 'Dùng cửa kính rộng kết hợp rèm voan 2 lớp và giàn cây ban công là hài hòa nhất!',
+        opt2: 'Với mắt thẩm mỹ của Khôi thì bản vẽ chắc chắn sẽ rất tinh tế!',
+        opt3: 'Đứng ra ban công quan sát nắng thử một lát xem sao.',
+        reply1: 'Giải pháp rèm 2 lớp kết hợp cây xanh quá chuẩn! Tặng Chủ nhà mô hình ngôi nhà gỗ mini nhé.',
+        reply2: 'Cảm ơn Chủ nhà nhiều, mình tự tin chốt phương án rồi!',
+        reply3: 'Ý hay đó, mình ra ngắm nắng chiều chút đây.',
+        gift: { icon: '🏡', name: 'Mô hình căn hộ gỗ thu nhỏ' }
+      },
+      {
+        title: 'Chương 2: Công trình được duyệt',
+        confession: 'Tin vui nè Chủ nhà! Bản thiết kế không gian sống ấm áp của mình vừa được khách hàng duyệt ngay từ lần trình bày đầu tiên luôn!',
+        summary: 'Thiết kế kiến trúc xanh ấm cúng của Minh Khôi được thông qua xuất sắc.',
+        opt1: 'Lưu lại bộ ảnh tiến độ thi công để làm hồ sơ nghệ thuật sau này nhé Khôi!',
+        opt2: 'Chúc mừng Khôi! Nỗ lực của cậu đã được đền đáp xứng đáng!',
+        opt3: 'Tối nay nghỉ ngơi ăn mừng nhẹ nhé.',
+        reply1: 'Mình sẽ chụp lại từng giai đoạn một! Gửi tặng Chủ nhà chiếc thước gỗ khắc tên tòa nhà nha.',
+        reply2: 'Cảm ơn Chủ nhà đã luôn gợi ý những góc nhìn rất đời sống!',
+        reply3: 'Dạ tối nay mình sẽ tự thưởng một bữa thật ngon.',
+        gift: { icon: '📐', name: 'Thước gỗ khắc họa tiết lá' }
+      },
+      {
+        title: 'Chương 3: Cảm hứng từ chính ngôi nhà này',
+        confession: 'Thật lòng mà nói, chính cách Chủ nhà chăm chút từng tầng, từng chậu hoa ở đây đã cho mình rất nhiều cảm hứng để thiết kế những không gian chữa lành.',
+        summary: 'Minh Khôi gửi lời tri ân sâu sắc vì nguồn cảm hứng kiến trúc từ khu căn hộ.',
+        opt1: 'Một ngôi nhà đẹp nhất là khi người sống trong đó luôn cảm thấy được bình yên.',
+        opt2: 'Nghe Khôi nói vậy Chủ nhà thấy hạnh phúc quá chừng!',
+        opt3: 'Chúc Khôi sẽ có thêm thật nhiều công trình ý nghĩa nhé.',
+        reply1: 'Câu nói này mình sẽ ghi ngay đầu sổ phác thảo! Tặng Chủ nhà bản vẽ đóng khung tòa nhà mình.',
+        reply2: 'Cảm ơn Chủ nhà rất nhiều vì tất cả!',
+        reply3: 'Cảm ơn Chủ nhà, nhất định rồi!',
+        gift: { icon: '🏛️', name: 'Bản phác thảo tòa nhà đóng khung' }
+      }
+    ],
+    9: [ // Trà My - Chủ tiệm hoa tươi
+      {
+        title: 'Chương 1: Đợt hoa mới về',
+        confession: 'Sáng nay tiệm mình nhập về một lô hoa cúc họa mi và hồng phấn đẹp lắm, mà thời tiết hơi hanh nên mình đang lo hoa nhanh héo quá.',
+        summary: 'Trà My giữ được những bó hoa hồng phấn tươi lâu suốt cả tuần.',
+        opt1: 'Cắt vát gốc hoa trong nước mát và đặt tránh gió trực tiếp sẽ tươi gấp đôi đấy!',
+        opt2: 'Tay Trà My chăm hoa khéo lắm, chắc chắn bông nào cũng nở bung rực rỡ!',
+        opt3: 'Phun sương nhẹ cho hoa một chút nhé.',
+        reply1: 'Bí quyết cắt gốc trong nước hiệu quả tức thì luôn! Tặng Chủ nhà một bó hoa nhỏ để bàn nha.',
+        reply2: 'Cảm ơn Chủ nhà, nghe xong thấy yên tâm hẳn!',
+        reply3: 'Mình vừa xịt sương mát cho các em hoa rồi nè.',
+        gift: { icon: '💐', name: 'Bó hoa cúc họa mi mini' }
+      },
+      {
+        title: 'Chương 2: Góc hoa ban công',
+        confession: 'Mình vừa phối thử mấy chậu hoa tông đào - kem cho ban công tầng mình, nhìn từ dưới sân lên thấy xinh ơi là xinh luôn!',
+        summary: 'Trà My biến ban công thành khu vườn hoa pastel rực rỡ.',
+        opt1: 'Xen thêm vài nhành lá bạc hà xanh xô thơm sẽ làm nổi bật màu hoa hơn nữa!',
+        opt2: 'Đẹp mê ly luôn Trà My ơi, cả tòa nhà bừng sáng hẳn lên!',
+        opt3: 'Mỗi sáng tưới hoa nhìn thư giãn lắm nhỉ.',
+        reply1: 'Xanh xô thơm đi với hồng đào đúng là chân ái! Gửi Chủ nhà lọ hoa khô thơm dịu nhé.',
+        reply2: 'Hihi cảm ơn Chủ nhà khen, mình thích quá!',
+        reply3: 'Đúng rồi, tưới hoa sáng sớm là lúc mình thấy bình yên nhất.',
+        gift: { icon: '🌷', name: 'Lọ hoa khô hương oải hương' }
+      },
+      {
+        title: 'Chương 3: Ngày hội trồng cây',
+        confession: 'Mình đang muốn rủ cả khu chung cư cuối tuần này cùng nhau trồng thêm vài khóm hoa ngoài sân vườn. Có đông người cùng làm chắc vui lắm!',
+        summary: 'Trà My tổ chức buổi trồng hoa cộng đồng gắn kết toàn khu căn hộ.',
+        opt1: 'Mỗi cư dân tự vẽ tên lên chậu đất nung của mình sẽ thành kỷ niệm đáng nhớ lắm!',
+        opt2: 'Ý tưởng siêu đáng yêu, Chủ nhà đăng ký tham gia đầu tiên luôn!',
+        opt3: 'Cần thêm đất trồng hay bình tưới cứ báo Chủ nhà nhé.',
+        reply1: 'Tự vẽ chậu đất nung nghe dễ thương xỉu! Tặng Chủ nhà chậu hoa hồng pastel nở rộ nhất vườn nha.',
+        reply2: 'Yay! Có Chủ nhà mở hàng thì cả khu chắc chắn hưởng ứng nhiệt tình!',
+        reply3: 'Cảm ơn Chủ nhà đã luôn hỗ trợ tụi mình!',
+        gift: { icon: '🌺', name: 'Chậu hoa hồng pastel vẽ tay' }
+      }
+    ],
+    10: [ // Hải Đăng - Nhiếp ảnh gia
+      {
+        title: 'Chương 1: Khoảnh khắc hoàng hôn',
+        confession: 'Chiều nay nắng hoàng hôn chiếu qua mái ngói đẹp đến ngỡ ngàng, mình cầm máy lên chụp mà cứ sợ không bắt trọn được sắc kem ấm dịu mắt ấy.',
+        summary: 'Hải Đăng bắt trọn khoảnh khắc hoàng hôn dịu mắt trên mái nhà pastel.',
+        opt1: 'Đợi thêm 10 phút lúc dây đèn sân thượng vừa bật sáng sẽ tạo độ tương phản siêu ấm!',
+        opt2: 'Góc máy của Đăng lúc nào cũng có hồn, chắc chắn ảnh ra đẹp lung linh!',
+        opt3: 'Chụp xong nhớ cho mọi người xem với nhé.',
+        reply1: 'Khoảnh khắc đèn vừa lên đúng là "giờ vàng" hoàn hảo! Tặng Chủ nhà tấm ảnh Polaroid đầu tiên nhé!',
+        reply2: 'Cảm ơn Chủ nhà, mình tự tin bấm máy hơn hẳn!',
+        reply3: 'Dạ rửa ảnh xong mình khoe ngay!',
+        gift: { icon: '📷', name: 'Ảnh Polaroid hoàng hôn sân thượng' }
+      },
+      {
+        title: 'Chương 2: Bộ ảnh "Nhịp Sống Hiền Hòa"',
+        confession: 'Mình đang thực hiện một bộ ảnh nhỏ chụp những khoảnh khắc đời thường: người tưới cây, người đọc sách, người trò chuyện dưới sảnh. Ai nhìn cũng thấy ấm lòng.',
+        summary: 'Hải Đăng ghi lại những khoảnh khắc đời thực đáng yêu của cư dân.',
+        opt1: 'In thành một bảng ảnh nhỏ treo ở sảnh T0 để mọi người cùng ngắm kỷ niệm nhé!',
+        opt2: 'Bộ ảnh ý nghĩa quá Đăng ơi, lưu giữ bao nhiêu ký ức đẹp!',
+        opt3: 'Mọi người chắc chắn rất thích được lên hình đó.',
+        reply1: 'Góc tường kỷ niệm ở sảnh T0 quá ấm áp! Mình gửi Chủ nhà khung ảnh gỗ nhỏ này nhé.',
+        reply2: 'Cảm ơn Chủ nhà, chụp những khoảnh khắc vui vẻ này mình thấy yêu nghề lắm!',
+        reply3: 'Ai cũng cười tươi rói khi thấy ống kính luôn!',
+        gift: { icon: '🎞️', name: 'Cuộn phim kỷ niệm mùa thu' }
+      },
+      {
+        title: 'Chương 3: Tấm ảnh chung của cả tòa nhà',
+        confession: 'Cuối tuần này sau tiệc BBQ, mình muốn chụp một tấm ảnh tập thể thật ấm cúng có đủ cả Chủ nhà và toàn bộ cư dân dưới dây đèn vàng.',
+        summary: 'Hải Đăng thực hiện bức ảnh gia đình lớn lưu giữ kỷ niệm toàn khu căn hộ.',
+        opt1: 'Đặt hẹn giờ để chính Đăng cũng chạy vào đứng chung khung hình với mọi người nhé!',
+        opt2: 'Tuyệt vời quá, đó sẽ là bức ảnh đẹp nhất trong album của tòa nhà!',
+        opt3: 'Chủ nhà sẽ chuẩn bị thật chu đáo cho buổi chụp!',
+        reply1: 'Cảm ơn Chủ nhà đã nhắc mình đứng cùng khung hình, cảm động thật sự! Tặng Chủ nhà album ảnh mini nha.',
+        reply2: 'Hẹn cả nhà tối cuối tuần cười thật tươi nhé!',
+        reply3: 'Cảm ơn Chủ nhà rất nhiều!',
+        gift: { icon: '🖼️', name: 'Album ảnh Khu Căn Hộ Ban Công Hoa' }
+      }
+    ],
+    11: [ // An Nhiên - Giáo viên tiếng Anh
+      {
+        title: 'Chương 1: Giáo án sinh động hơn',
+        confession: 'Mình muốn giờ học từ vựng của học sinh bớt khô khan, làm sao để các bạn nhớ từ tự nhiên qua nghe và đặt câu thay vì học vẹt nhỉ?',
+        summary: 'An Nhiên áp dụng phương pháp học từ vựng theo ngữ cảnh và lặp lại ngắt quãng.',
+        opt1: 'Kết hợp nghe chép tả, điền từ vào câu ví dụ và ôn lặp lại đúng lúc sắp quên sẽ nhớ cực sâu!',
+        opt2: 'Cô giáo An Nhiên tâm huyết thế này, học trò chắc chắn sẽ tiến bộ vù vù!',
+        opt3: 'Dạy học cả ngày nhớ uống nước ấm giữ giọng nhé.',
+        reply1: 'Ba bước đó kết hợp với nhau quá khoa học! Cảm ơn Chủ nhà, tặng bạn chiếc chuông gió nhỏ nhé.',
+        reply2: 'Cảm ơn Chủ nhà nhiều, mình có thêm nhiều ý tưởng hay rồi!',
+        reply3: 'Dạ mình luôn để sẵn bình trà ấm trên bàn.',
+        gift: { icon: '🎐', name: 'Chuông gió thủy tinh pastel' }
+      },
+      {
+        title: 'Chương 2: Câu lạc bộ nói tiếng Anh nhỏ',
+        confession: 'Tối thứ Bảy mấy bạn trong tòa nhà hay rủ mình ngồi ở Gác Cà Phê luyện nói tiếng Anh giao tiếp 30 phút. Ai cũng tự tin hẳn lên!',
+        summary: 'An Nhiên tổ chức góc giao lưu tiếng Anh thân thiện ngay tại tầng trệt.',
+        opt1: 'Chọn mỗi tuần một chủ đề gần gũi như nấu ăn, đọc sách, nhà cửa sẽ dễ mở lời lắm!',
+        opt2: 'Hoạt động bổ ích mà vui quá Nhiên ơi, cả tòa nhà cùng tiến bộ!',
+        opt3: 'Thỉnh thoảng cho Chủ nhà ngồi nghe ké với nhé.',
+        reply1: 'Chủ đề đời sống gần gũi ai cũng nói được ngay! Tặng Chủ nhà bộ thẻ câu chúc tiếng Anh viết tay nhé.',
+        reply2: 'Nhờ không gian sảnh ấm cúng mà mọi người chẳng ngại nói sai chút nào!',
+        reply3: 'Hoan nghênh Chủ nhà tham gia mọi lúc luôn!',
+        gift: { icon: '✉️', name: 'Bộ thiệp lời chúc tiếng Anh' }
+      },
+      {
+        title: 'Chương 3: Hạt giống tri thức',
+        confession: 'Mỗi tối nhìn ánh đèn bàn học sáng ấm ở các phòng, mình thấy thật kỳ diệu. Nơi đây không chỉ là chốn đi về mà còn là nơi ai cũng lớn lên từng ngày.',
+        summary: 'An Nhiên cảm nhận tinh thần học tập ấm áp lan tỏa khắp khu căn hộ.',
+        opt1: 'Mỗi từ vựng nhỏ học hôm nay đều là một viên gạch xây nên ước mơ ngày mai!',
+        opt2: 'Cảm ơn An Nhiên đã truyền cảm hứng học tập dịu dàng cho cả tòa nhà!',
+        opt3: 'Chúc cô giáo luôn giữ được ngọn lửa yêu nghề nhé.',
+        reply1: 'Câu nói đẹp quá! Mình tặng Chủ nhà chiếc đồng hồ cát nhỏ để đếm những phút giây tập trung nhé.',
+        reply2: 'Được sống giữa những người bạn tuyệt vời thế này thật hạnh phúc!',
+        reply3: 'Cảm ơn Chủ nhà thật nhiều!',
+        gift: { icon: '⏳', name: 'Đồng hồ cát pastel 15 phút' }
+      }
+    ]
+  };
+
+  function getStoryProgress(profileIdx) {
+    if (!gameState.stories) gameState.stories = {};
+    const key = String(profileIdx);
+    if (!gameState.stories[key]) {
+      gameState.stories[key] = { unlockedCount: 0, gifts: [] };
+    }
+    return gameState.stories[key];
+  }
+
   function getProfileByIndex(idx) {
     const safe = ((Number(idx) || 0) % RESIDENT_POOL.length + RESIDENT_POOL.length) % RESIDENT_POOL.length;
     return RESIDENT_POOL[safe];
@@ -5010,6 +5653,7 @@ kbd {
       },
       contracts: {},
       friendships: {},
+      stories: {},
       rooms
     };
   }
@@ -5072,6 +5716,9 @@ kbd {
       }
       if (parsed.friendships && typeof parsed.friendships === 'object') {
         fresh.friendships = { ...parsed.friendships };
+      }
+      if (parsed.stories && typeof parsed.stories === 'object') {
+        fresh.stories = { ...parsed.stories };
       }
 
       if (parsed.rooms) {
@@ -5386,6 +6033,20 @@ kbd {
     residentsCountBadge: document.getElementById('residentsCountBadge'),
     residentsGridList: document.getElementById('residentsGridList'),
     btnCloseResidentsModal: document.getElementById('btnCloseResidentsModal'),
+
+    // Modal Góc Tâm Sự Cư Dân
+    storyModal: document.getElementById('modalStoryConfession'),
+    storyBadge: document.getElementById('storyChapterBadge'),
+    storyTitle: document.getElementById('storyModalTitle'),
+    storyBody: document.getElementById('storyModalBody'),
+    btnCloseStoryModal: document.getElementById('btnCloseStoryModal'),
+
+    // Modal Hồ Sơ & Câu Chuyện Chi Tiết
+    profileModal: document.getElementById('modalResidentProfile'),
+    profileBadge: document.getElementById('profileProgressBadge'),
+    profileTitle: document.getElementById('profileModalTitle'),
+    profileBody: document.getElementById('profileModalBody'),
+    btnCloseProfileModal: document.getElementById('btnCloseProfileModal'),
 
     toast: document.getElementById('toast')
   };
@@ -5838,6 +6499,8 @@ kbd {
   const EMOTIONS = ['heart', 'music', 'tea', 'book', 'flower'];
   let residents = [];
   let requestSpawnTimer = 11;
+  // Lần đầu xuất hiện sớm sau 28 giây để dễ trải nghiệm, sau đó chu kỳ đều đặn 5–8 phút (300–480 giây)
+  let storySpawnTimer = 28;
 
   function createResidentEntity(profile, roomId, x, floor, isPartner = false) {
     const fy = getFloorBottomY(floor);
@@ -5865,6 +6528,8 @@ kbd {
       bubble: null,
       bubbleCooldown: 3 + Math.random() * 6,
       activeRequest: null,
+      activeStory: null, // { profileIdx, chapterIndex }
+      storyTouchCooldown: 0,
       happyTimer: 0,
       heartEyeTimer: 0
     };
@@ -6000,6 +6665,33 @@ kbd {
     }
   }
 
+  function maybeSpawnResidentStory(dt) {
+    const tenants = residents.filter(r => !r.roomId.startsWith('ground_'));
+    if (!tenants.length) return;
+    const currentActive = tenants.filter(r => r.activeStory).length;
+    if (currentActive >= Math.min(2, tenants.length)) return;
+
+    storySpawnTimer -= dt;
+    if (storySpawnTimer <= 0) {
+      // Chu kỳ 5–8 phút (300–480 giây)
+      storySpawnTimer = 300 + Math.random() * 180;
+      const candidates = tenants.filter(r => {
+        if (r.activeStory || r.activeRequest) return false;
+        const prog = getStoryProgress(r.idx);
+        const list = RESIDENT_STORIES[r.idx] || [];
+        return prog.unlockedCount < list.length;
+      });
+      if (!candidates.length) return;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      const prog = getStoryProgress(chosen.idx);
+      chosen.activeStory = {
+        profileIdx: chosen.idx,
+        chapterIndex: prog.unlockedCount
+      };
+      updateHud();
+    }
+  }
+
   function chooseNextBehavior(res) {
     res.chatPartnerKey = null;
 
@@ -6110,7 +6802,9 @@ kbd {
 
   function updateResidents(dt) {
     maybeSpawnResidentRequest(dt);
+    maybeSpawnResidentStory(dt);
     residents.forEach(res => {
+      if (res.storyTouchCooldown > 0) res.storyTouchCooldown = Math.max(0, res.storyTouchCooldown - dt);
       if (res.happyTimer > 0) res.happyTimer = Math.max(0, res.happyTimer - dt);
       if (res.heartEyeTimer > 0) res.heartEyeTimer = Math.max(0, res.heartEyeTimer - dt);
 
@@ -6123,7 +6817,7 @@ kbd {
       if (res.bubble) {
         res.bubble.age += dt;
         if (res.bubble.age >= res.bubble.duration) res.bubble = null;
-      } else if (res.state !== 'sleeping' && !res.activeRequest) {
+      } else if (res.state !== 'sleeping' && !res.activeRequest && !res.activeStory) {
         res.bubbleCooldown -= dt;
         if (res.bubbleCooldown <= 0) {
           let mood = EMOTIONS[Math.floor(Math.random() * EMOTIONS.length)];
@@ -7905,6 +8599,17 @@ kbd {
               </div>
             </div>
             ${coupleSection}
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding:6px 9px; border-radius:11px; background:#F3ECE1; border:1.5px solid #5C4B43;">
+              <span style="font-family:'Nunito',sans-serif; font-size:0.78rem; font-weight:900;">📖 Hồ Sơ & Câu Chuyện: ${getStoryProgress(profile.idx).unlockedCount}/3 ${getStoryProgress(profile.idx).gifts.map(gi => gi.icon).join('')}</span>
+              <div style="display:flex; gap:5px;">
+                ${
+                  residents.some(ent => ent.idx === profile.idx && ent.activeStory)
+                    ? `<button class="btn btn-sm btn-peach" data-res-story-open="${profile.idx}" type="button">✉️ Tâm sự</button>`
+                    : ''
+                }
+                <button class="btn btn-sm btn-ghost" data-res-profile="${profile.idx}" data-res-room="${apt.id}" type="button">📖 Xem</button>
+              </div>
+            </div>
             <div style="display:flex; gap:6px;">
               <button class="btn btn-sm btn-ghost" data-res-focus="${apt.id}" type="button">🏡 Xem phòng</button>
               <button class="btn btn-sm ${isMax ? 'btn-ghost' : 'btn-sage'}" style="flex:1;" data-res-levelup="${apt.id}" type="button" ${isMax ? 'disabled' : ''}>
@@ -7962,6 +8667,23 @@ kbd {
       btn.addEventListener('click', () => pairResidentInHighFloorRoom(btn.dataset.resPair));
     });
 
+    dom.residentsGridList.querySelectorAll('[data-res-profile]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        openResidentProfileModal(Number(btn.dataset.resProfile), btn.dataset.resRoom || '');
+      });
+    });
+
+    dom.residentsGridList.querySelectorAll('[data-res-story-open]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pIdx = Number(btn.dataset.resStoryOpen);
+        const ent = residents.find(r => r.idx === pIdx && r.activeStory);
+        if (ent) {
+          closeResidentsModal();
+          openStoryConfessionModal(ent);
+        }
+      });
+    });
+
     dom.residentsGridList.querySelectorAll('[data-couple-boost]').forEach(btn => {
       btn.addEventListener('click', () => boostCoupleIntimacy(btn.dataset.coupleBoost));
     });
@@ -8006,6 +8728,337 @@ kbd {
       });
     });
   }
+
+
+  // ---------------- GÓC TÂM SỰ CƯ DÂN (3 CHƯƠNG / NGƯỜI, PHÍM 1–3 & ESC) ----------------
+  const storyUiState = {
+    open: false,
+    step: 'choose', // 'choose' | 'reply'
+    resident: null,
+    profile: null,
+    chapterIndex: 0,
+    chapter: null,
+    replyText: '',
+    rewardNote: ''
+  };
+
+  function openStoryConfessionModal(res) {
+    if (!res || !res.activeStory || !dom.storyModal) return;
+    const pIdx = res.activeStory.profileIdx;
+    const chapters = RESIDENT_STORIES[pIdx] || [];
+    const prog = getStoryProgress(pIdx);
+    const chIdx = Math.min(prog.unlockedCount, chapters.length - 1);
+    const ch = chapters[chIdx];
+    if (!ch) {
+      res.activeStory = null;
+      return;
+    }
+
+    storyUiState.open = true;
+    storyUiState.step = 'choose';
+    storyUiState.resident = res;
+    storyUiState.profile = getProfileByIndex(pIdx);
+    storyUiState.chapterIndex = chIdx;
+    storyUiState.chapter = ch;
+    storyUiState.replyText = '';
+    storyUiState.rewardNote = '';
+
+    renderStoryConfessionModal();
+    dom.storyModal.classList.remove('hidden');
+  }
+
+  function closeStoryConfessionModal() {
+    if (storyUiState.resident) {
+      storyUiState.resident.storyTouchCooldown = 6.0;
+    }
+    storyUiState.open = false;
+    storyUiState.resident = null;
+    dom.storyModal?.classList.add('hidden');
+  }
+
+  function renderStoryConfessionModal() {
+    if (!storyUiState.open || !dom.storyBody || !storyUiState.chapter) return;
+    const { resident: res, profile, chapterIndex, chapter, step } = storyUiState;
+
+    if (dom.storyBadge) {
+      dom.storyBadge.textContent = `✉️ Góc Tâm Sự • Chương ${chapterIndex + 1}/3 • P.${res.roomId}`;
+    }
+    if (dom.storyTitle) {
+      dom.storyTitle.textContent = `${profile.name} — ${chapter.title}`;
+    }
+
+    if (step === 'reply') {
+      dom.storyBody.innerHTML = `
+        <div class="story-card-header">
+          <canvas class="chibi-avatar-canvas" width="64" height="64" id="storyAvatarCanvas"></canvas>
+          <div style="flex:1; min-width:0;">
+            <div class="card-row-title">${escapeHtml(profile.name)} <span class="pill-tag pill-sage" style="font-size:0.72rem;">${escapeHtml(profile.role)}</span></div>
+            <p class="story-quote" style="margin-top:6px;">“${escapeHtml(storyUiState.replyText)}”</p>
+          </div>
+        </div>
+        <div class="story-reward-banner">${storyUiState.rewardNote}</div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost btn-sm" id="btnStoryViewProfile" type="button">📖 Xem Hồ Sơ (${getStoryProgress(profile.idx).unlockedCount}/3)</button>
+          <button class="btn btn-sage" id="btnStoryDone" type="button">
+            <span class="key-badge">Enter</span>
+            <span>Hoàn tất</span>
+          </button>
+        </div>
+      `;
+      drawChibiAvatarOnMiniCanvas(document.getElementById('storyAvatarCanvas'), profile);
+      document.getElementById('btnStoryDone')?.addEventListener('click', closeStoryConfessionModal);
+      document.getElementById('btnStoryViewProfile')?.addEventListener('click', () => {
+        const pIdx = profile.idx;
+        const rId = res.roomId;
+        closeStoryConfessionModal();
+        openResidentProfileModal(pIdx, rId);
+      });
+      return;
+    }
+
+    dom.storyBody.innerHTML = `
+      <div class="story-card-header">
+        <canvas class="chibi-avatar-canvas" width="64" height="64" id="storyAvatarCanvas"></canvas>
+        <div style="flex:1; min-width:0;">
+          <div class="card-row-title">${escapeHtml(profile.name)} <span class="pill-tag pill-butter" style="font-size:0.72rem;">${escapeHtml(profile.role)}</span></div>
+          <p class="story-quote" style="margin-top:6px;">“${escapeHtml(chapter.confession)}”</p>
+        </div>
+      </div>
+
+      <div class="story-options-list">
+        <button class="story-opt-btn story-opt-1" id="btnStoryOpt1" type="button">
+          <span class="key-badge">1</span>
+          <div class="story-opt-text">
+            <strong>Lời khuyên sâu sắc (Giải 1 từ vựng SRS)</strong>
+            <span>“${escapeHtml(chapter.opt1)}”</span>
+          </div>
+          <span class="pill-tag pill-sage" style="font-size:0.72rem; white-space:nowrap;">+10% ♥ • Mở chương • 🎁 Quà</span>
+        </button>
+
+        <button class="story-opt-btn story-opt-2" id="btnStoryOpt2" type="button">
+          <span class="key-badge">2</span>
+          <div class="story-opt-text">
+            <strong>Động viên chân thành</strong>
+            <span>“${escapeHtml(chapter.opt2)}”</span>
+          </div>
+          <span class="pill-tag pill-butter" style="font-size:0.72rem; white-space:nowrap;">+5% ♥ • Mở chương</span>
+        </button>
+
+        <button class="story-opt-btn story-opt-3" id="btnStoryOpt3" type="button">
+          <span class="key-badge">3</span>
+          <div class="story-opt-text">
+            <strong>Hỏi thăm nhẹ nhàng</strong>
+            <span>“${escapeHtml(chapter.opt3)}”</span>
+          </div>
+          <span class="pill-tag pill-peach" style="font-size:0.72rem; white-space:nowrap;">+1% ♥</span>
+        </button>
+      </div>
+    `;
+
+    drawChibiAvatarOnMiniCanvas(document.getElementById('storyAvatarCanvas'), profile);
+    document.getElementById('btnStoryOpt1')?.addEventListener('click', () => handleStoryChoice(1));
+    document.getElementById('btnStoryOpt2')?.addEventListener('click', () => handleStoryChoice(2));
+    document.getElementById('btnStoryOpt3')?.addEventListener('click', () => handleStoryChoice(3));
+  }
+
+  function handleStoryChoice(choice) {
+    if (!storyUiState.open || storyUiState.step !== 'choose') return;
+    const { resident: res, profile, chapterIndex, chapter } = storyUiState;
+    const room = gameState.rooms[res.roomId];
+    const prog = getStoryProgress(profile.idx);
+
+    const applyOutcome = ({ satDelta, unlockChapter, grantGift, repDelta, coinDelta, replyText }) => {
+      if (room) {
+        room.satisfactionBonus = Math.min(25, (room.satisfactionBonus || 0) + satDelta);
+      }
+      gameState.reputation += repDelta;
+      gameState.coins += coinDelta;
+
+      let giftNote = '';
+      if (unlockChapter && prog.unlockedCount <= chapterIndex) {
+        prog.unlockedCount = Math.min(3, chapterIndex + 1);
+      }
+      if (grantGift && chapter.gift) {
+        const alreadyHas = prog.gifts.some(gItem => gItem.chapter === chapterIndex + 1);
+        if (!alreadyHas) {
+          prog.gifts.push({
+            chapter: chapterIndex + 1,
+            icon: chapter.gift.icon,
+            name: chapter.gift.name
+          });
+        }
+        giftNote = ` • 🎁 Nhận quà: <strong>${chapter.gift.icon} ${escapeHtml(chapter.gift.name)}</strong>`;
+      }
+
+      res.activeStory = null;
+      res.storyTouchCooldown = 8.0;
+      res.happyTimer = 4.5;
+      if (satDelta >= 5) res.heartEyeTimer = 4.5;
+      triggerBubble(res, satDelta >= 5 ? 'heart' : 'flower', 4.2);
+      spawnSparkles(res.x, res.y - 34, satDelta >= 10 ? 28 : 16);
+      if (coinDelta > 0) spawnFloatingCoin(res.x, res.y - 54, coinDelta);
+
+      saveGameState();
+      updateHud();
+
+      storyUiState.step = 'reply';
+      storyUiState.replyText = replyText;
+      storyUiState.rewardNote =
+        `✨ +${satDelta}% Hài lòng` +
+        (unlockChapter ? ` • 📖 Đã mở Chương ${chapterIndex + 1}/3` : '') +
+        (coinDelta > 0 ? ` • 🪙 +${coinDelta} xu` : '') +
+        giftNote;
+
+      dom.storyModal?.classList.remove('hidden');
+      renderStoryConfessionModal();
+      if (!dom.residentsModal?.classList.contains('hidden')) {
+        renderResidentsModal();
+      }
+    };
+
+    if (choice === 1) {
+      // [1] Lời khuyên sâu sắc (Giải 1 từ vựng SRS): +10% hài lòng, mở chương & nhận quà
+      if (window.SRSApp?.openChallenge) {
+        window.SRSApp.openChallenge({
+          title: `💌 Lời khuyên cho ${profile.name}`,
+          badge: `Chương ${chapterIndex + 1}/3 • +10% ♥ & 🎁 Quà`,
+          rewardText: 'Gửi lời khuyên sâu sắc',
+          continuous: false,
+          onSuccess: () => {
+            applyOutcome({
+              satDelta: 10,
+              unlockChapter: true,
+              grantGift: true,
+              repDelta: 6,
+              coinDelta: 45,
+              replyText: chapter.reply1
+            });
+          }
+        });
+      } else {
+        applyOutcome({
+          satDelta: 10,
+          unlockChapter: true,
+          grantGift: true,
+          repDelta: 6,
+          coinDelta: 45,
+          replyText: chapter.reply1
+        });
+      }
+    } else if (choice === 2) {
+      // [2] Động viên chân thành: +5% hài lòng & mở chương
+      applyOutcome({
+        satDelta: 5,
+        unlockChapter: true,
+        grantGift: false,
+        repDelta: 3,
+        coinDelta: 0,
+        replyText: chapter.reply2
+      });
+    } else if (choice === 3) {
+      // [3] Hỏi thăm nhẹ nhàng: +1% hài lòng
+      applyOutcome({
+        satDelta: 1,
+        unlockChapter: false,
+        grantGift: false,
+        repDelta: 1,
+        coinDelta: 0,
+        replyText: chapter.reply3
+      });
+    }
+  }
+
+  // ---------------- MODAL HỒ SƠ & CÂU CHUYỆN CƯ DÂN (📖 X/3 & QUÀ KỶ NIỆM) ----------------
+  function openResidentProfileModal(profileIdx, roomId = '') {
+    if (!dom.profileModal || !dom.profileBody) return;
+    const profile = getProfileByIndex(profileIdx);
+    const chapters = RESIDENT_STORIES[profile.idx] || [];
+    const prog = getStoryProgress(profile.idx);
+    const waitingEnt = residents.find(r => r.idx === profile.idx && r.activeStory);
+
+    if (dom.profileBadge) {
+      dom.profileBadge.textContent = `📖 Câu chuyện: ${prog.unlockedCount}/${chapters.length}` + (roomId ? ` • P.${roomId}` : '');
+    }
+    if (dom.profileTitle) {
+      dom.profileTitle.textContent = `Hồ Sơ & Câu Chuyện — ${profile.name}`;
+    }
+
+    const chapterCards = chapters.map((ch, i) => {
+      const unlocked = i < prog.unlockedCount;
+      const giftItem = prog.gifts.find(gItem => gItem.chapter === i + 1);
+      if (!unlocked) {
+        return `
+          <div class="story-chapter-item is-locked">
+            <div class="card-row-head">
+              <div class="card-row-title">🔒 Chương ${i + 1}: Chưa mở khóa</div>
+              <span class="pill-tag pill-butter" style="font-size:0.7rem;">Chờ phong bì ✉️</span>
+            </div>
+            <div class="card-row-sub">Trò chuyện khi ${escapeHtml(profile.name)} hiện icon phong bì thư để mở khóa chương này.</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="story-chapter-item is-unlocked">
+          <div class="card-row-head">
+            <div class="card-row-title">📖 ${escapeHtml(ch.title)}</div>
+            ${
+              giftItem
+                ? `<span class="pill-tag pill-peach" style="font-size:0.72rem;">${giftItem.icon} ${escapeHtml(giftItem.name)}</span>`
+                : `<span class="pill-tag pill-sage" style="font-size:0.72rem;">✓ Đã mở</span>`
+            }
+          </div>
+          <div class="card-row-sub">${escapeHtml(ch.summary)}</div>
+        </div>
+      `;
+    }).join('');
+
+    const giftsHtml = prog.gifts.length
+      ? prog.gifts.map(gItem => `<span class="pill-tag pill-butter">${gItem.icon} ${escapeHtml(gItem.name)}</span>`).join('')
+      : `<span class="muted-text">Chưa có món quà kỷ niệm nào — chọn [1] Lời khuyên sâu sắc khi tâm sự để nhận quà nhé!</span>`;
+
+    dom.profileBody.innerHTML = `
+      <div class="story-card-header">
+        <canvas class="chibi-avatar-canvas" width="64" height="64" id="profileDetailAvatar"></canvas>
+        <div style="flex:1; min-width:0;">
+          <div class="card-row-head">
+            <div class="card-row-title">${escapeHtml(profile.name)}</div>
+            <span class="pill-tag ${profile.gender === 'female' ? 'gender-pill-female' : 'gender-pill-male'}" style="font-size:0.72rem;">
+              ${profile.gender === 'female' ? '👩 Nữ' : '👨 Nam'} • ${escapeHtml(profile.role)}
+            </span>
+          </div>
+          <div class="card-row-sub" style="margin-top:4px;">Thói quen: <strong>${escapeHtml(profile.habit)}</strong></div>
+          <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="pill-tag pill-lavender">📖 ${prog.unlockedCount}/3 Chương</span>
+            ${
+              waitingEnt
+                ? `<button class="btn btn-sm btn-peach" id="btnProfileOpenEnvelope" type="button">✉️ Đọc thư tâm sự ngay!</button>`
+                : ''
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="story-chapters-list">${chapterCards}</div>
+
+      <div class="story-gifts-box">
+        <div class="card-row-title" style="font-size:0.86rem; margin-bottom:6px;">🎁 Quà Kỷ Niệm Đã Nhận (${prog.gifts.length}/3)</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">${giftsHtml}</div>
+      </div>
+    `;
+
+    drawChibiAvatarOnMiniCanvas(document.getElementById('profileDetailAvatar'), profile);
+    document.getElementById('btnProfileOpenEnvelope')?.addEventListener('click', () => {
+      closeResidentProfileModal();
+      openStoryConfessionModal(waitingEnt);
+    });
+
+    dom.profileModal.classList.remove('hidden');
+  }
+
+  function closeResidentProfileModal() {
+    dom.profileModal?.classList.add('hidden');
+  }
+
 
   // ---------------- [Space] THU X2 (ĐIỀN TỪ VÀO CÂU VÍ DỤ) ----------------
   function triggerDoubleCollectForSelected() {
@@ -9322,6 +10375,21 @@ kbd {
       // Ẩn thanh thông tin dưới đáy khi Chủ nhà rời khỏi cửa phòng
       setSelectionBarVisible(false);
     }
+
+    // Khi Chủ nhà bước tới gần cư dân có phong bì thư -> mở thẻ Tâm Sự gọn gàng
+    if (!modalBlocked && !inputBlocked && player.isMoving && !storyUiState.open) {
+      const storyTarget = residents.find(
+        res =>
+          res.activeStory &&
+          res.storyTouchCooldown <= 0 &&
+          res.floor === player.floor &&
+          Math.abs(res.x - player.x) < 38
+      );
+      if (storyTarget) {
+        keysHeld.ArrowLeft = keysHeld.ArrowRight = keysHeld.ArrowUp = keysHeld.ArrowDown = false;
+        openStoryConfessionModal(storyTarget);
+      }
+    }
   }
 
   function drawPlayer(time) {
@@ -9677,6 +10745,30 @@ kbd {
       ctx.textBaseline = 'middle';
       ctx.fillText(res.activeRequest.icon, b.x + b.w / 2, b.y + b.h / 2 + pulse + 0.5);
       ctx.restore();
+    } else if (res.activeStory) {
+      // Icon phong bì thư pastel nhỏ trên đầu (thuần vector, hoàn toàn không hiện chữ)
+      const pulse = Math.sin(time * 4.0) * 2.6;
+      const b = getRequestBubbleRect(res);
+      const ex = b.x + 2;
+      const ey = b.y + 3 + pulse;
+      const ew = 32;
+      const eh = 22;
+      ctx.save();
+      fillStrokeRect(ex, ey, ew, eh, 6, '#FFFDF9', outline, 1.8);
+      // Nắp phong bì
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(ex + 2, ey + 2);
+      ctx.lineTo(ex + ew / 2, ey + 12);
+      ctx.lineTo(ex + ew - 2, ey + 2);
+      ctx.stroke();
+      // Dấu niêm phong trái tim hồng đào nhỏ
+      ctx.fillStyle = '#E88B99';
+      ctx.beginPath();
+      ctx.arc(ex + ew / 2, ey + 11.5, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
   }
 
@@ -9996,12 +11088,12 @@ kbd {
 
   // ---------------- DÒ VỊ TRÍ CLICK TRÊN CANVAS ----------------
   function hitTestWorld(wx, wy) {
-    // 1. Bong bóng yêu cầu cư dân
+    // 1. Bong bóng yêu cầu hoặc phong bì thư Tâm Sự cư dân
     for (const res of residents) {
-      if (!res.activeRequest) continue;
+      if (!res.activeRequest && !res.activeStory) continue;
       const b = getRequestBubbleRect(res);
-      if (wx >= b.x - 4 && wx <= b.x + b.w + 4 && wy >= b.y - 4 && wy <= b.y + b.h + 4) {
-        return { type: 'request', resident: res };
+      if (wx >= b.x - 6 && wx <= b.x + b.w + 6 && wy >= b.y - 6 && wy <= b.y + b.h + 6) {
+        return { type: res.activeStory ? 'story' : 'request', resident: res };
       }
     }
 
@@ -10057,6 +11149,8 @@ kbd {
     closeResidentsModal();
     closeResidentRequestModal();
     closeRoomActionModal();
+    closeStoryConfessionModal();
+    closeResidentProfileModal();
   }
 
   function activateHeaderTab(tabId) {
@@ -10132,7 +11226,9 @@ kbd {
         const worldPt = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
         const hit = hitTestWorld(worldPt.x, worldPt.y);
 
-        if (hit?.type === 'request') {
+        if (hit?.type === 'story') {
+          openStoryConfessionModal(hit.resident);
+        } else if (hit?.type === 'request') {
           openResidentRequestModal(hit.resident);
         } else if (hit?.type === 'buildFloor') {
           openLevelRoadmapModal();
@@ -10282,6 +11378,12 @@ kbd {
     dom.btnCloseSpecialExam?.addEventListener('click', closeSpecialExam);
     dom.examModal?.addEventListener('click', e => { if (e.target === dom.examModal) closeSpecialExam(); });
 
+    dom.btnCloseStoryModal?.addEventListener('click', closeStoryConfessionModal);
+    dom.storyModal?.addEventListener('click', e => { if (e.target === dom.storyModal) closeStoryConfessionModal(); });
+
+    dom.btnCloseProfileModal?.addEventListener('click', closeResidentProfileModal);
+    dom.profileModal?.addEventListener('click', e => { if (e.target === dom.profileModal) closeResidentProfileModal(); });
+
     // Global keyboard shortcuts (ưu tiên tuyệt đối cho Modal 3 chế độ SRS & Kho từ)
     let examShiftAlone = false;
     window.addEventListener('keydown', e => {
@@ -10318,7 +11420,31 @@ kbd {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
-      // 2. Modal Yêu Cầu Cư Dân (1-4, Esc)
+      // 2a. Modal Góc Tâm Sự Cư Dân (1, 2, 3, Enter, Esc)
+      if (storyUiState.open && !dom.storyModal?.classList.contains('hidden')) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeStoryConfessionModal();
+        } else if (storyUiState.step === 'choose' && ['1', '2', '3'].includes(e.key)) {
+          e.preventDefault();
+          handleStoryChoice(Number(e.key));
+        } else if (storyUiState.step === 'reply' && e.key === 'Enter') {
+          e.preventDefault();
+          closeStoryConfessionModal();
+        }
+        return;
+      }
+
+      // 2b. Modal Hồ Sơ & Câu Chuyện Chi Tiết (Esc)
+      if (!dom.profileModal?.classList.contains('hidden')) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeResidentProfileModal();
+        }
+        return;
+      }
+
+      // 2c. Modal Yêu Cầu Cư Dân (1-4, Esc)
       if (!dom.requestModal?.classList.contains('hidden')) {
         if (e.key === 'Escape') { e.preventDefault(); closeResidentRequestModal(); }
         else if (['1', '2', '3', '4'].includes(e.key)) { e.preventDefault(); handleRequestAction(Number(e.key)); }
@@ -10379,6 +11505,20 @@ kbd {
       if (e.key.toLowerCase() === 'n') {
         e.preventDefault();
         cycleTimeMode();
+        return;
+      }
+
+      // Phím H: Ẩn / Hiện toàn bộ HUD để ngắm cảnh thư giãn
+      if (e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        document.body.classList.toggle('hud-hidden');
+        return;
+      }
+
+      // Nhấn Esc khi đang ẩn HUD -> hiện lại HUD
+      if (e.key === 'Escape' && document.body.classList.contains('hud-hidden')) {
+        e.preventDefault();
+        document.body.classList.remove('hud-hidden');
         return;
       }
     });
@@ -10561,7 +11701,9 @@ kbd {
     focusFloor,
     focusRoom,
     fitBuildingOverview,
-    collectAllRent
+    collectAllRent,
+    openStoryConfessionModal,
+    openResidentProfileModal
   };
 
   requestAnimationFrame(loop);
