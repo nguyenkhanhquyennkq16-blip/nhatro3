@@ -1,0 +1,945 @@
+/* ============================================================================
+   COZY PASTEL APARTMENT — STYLESHEET (style.css)
+   Tông màu kem ấm #FAF6F0, thẻ trắng sữa #FFFDF9, nhấn #9DC095 & #F3C6C6
+   ============================================================================ */
+:root {
+  --bg-cream: #FAF6F0;
+  --surface-milk: #FFFDF9;
+  --surface-warm: #F5EFE6;
+  --accent-sage: #9DC095;
+  --accent-sage-deep: #7FA777;
+  --accent-sage-soft: #EBF4E8;
+  --accent-peach: #F3C6C6;
+  --accent-peach-deep: #DF9F9F;
+  --accent-peach-soft: #FBEFEF;
+  --accent-butter: #F6DF9B;
+  --ink-brown: #5C4B43;
+  --ink-muted: #8B776D;
+  --border-soft: rgba(92, 75, 67, 0.2);
+  --shadow-cozy: 0 8px 24px rgba(92, 75, 67, 0.08);
+  --shadow-float: 0 4px 12px rgba(92, 75, 67, 0.07);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-cream);
+  color: var(--ink-brown);
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* --- CANVAS TOÀN MÀN HÌNH --- */
+.stage-wrap {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg-cream);
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* --- HUD CHUNG & HIỆU ỨNG ẨN/HIỆN (PHÍM H) --- */
+.hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-soft), transform 0.28s var(--ease-soft);
+}
+
+.hud-top {
+  top: 14px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hud-bottom {
+  bottom: 16px;
+  padding: 0 14px;
+  display: flex;
+  justify-content: center;
+}
+
+body.hud-hidden .hud-top {
+  opacity: 0;
+  transform: translateY(-16px);
+}
+
+body.hud-hidden .hud-bottom {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+body.hud-hidden .hud * {
+  pointer-events: none !important;
+}
+
+.hud-restore-pill {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 25;
+  border: 1.5px solid var(--ink-brown);
+  background: rgba(255, 253, 249, 0.86);
+  color: var(--ink-brown);
+  border-radius: var(--radius-pill);
+  padding: 6px 13px;
+  font: 700 12px/1 'Nunito', sans-serif;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.25s var(--ease-soft), transform 0.25s var(--ease-soft);
+}
+
+body.hud-hidden .hud-restore-pill {
+  opacity: 0.62;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+body.hud-hidden .hud-restore-pill:hover {
+  opacity: 1;
+  background: var(--surface-milk);
+}
+
+/* --- THANH TRẠNG THÁI TRÊN CÙNG --- */
+.stat-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-milk);
+  border: 1.5px solid var(--ink-brown);
+  border-radius: var(--radius-pill);
+  padding: 6px 13px;
+  box-shadow: var(--shadow-float);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.stat-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.icon-coin {
+  background: var(--accent-butter);
+  color: #9A7223;
+}
+
+.icon-heart {
+  background: var(--accent-peach-soft);
+  color: #C97676;
+}
+
+.icon-level {
+  background: var(--accent-sage-soft);
+  color: #537B4B;
+}
+
+.stat-unit {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.btn-vocab {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-milk);
+  border: 1.5px solid var(--ink-brown);
+  border-radius: var(--radius-pill);
+  padding: 7px 14px;
+  color: var(--ink-brown);
+  font: 700 14px/1 'Nunito', sans-serif;
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.btn-vocab:hover {
+  background: var(--accent-sage-soft);
+  transform: translateY(-1px);
+}
+
+.btn-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-sage);
+  border: 1.5px solid var(--ink-brown);
+}
+
+.due-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-peach);
+  color: var(--ink-brown);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.due-badge.is-clear {
+  background: var(--accent-sage-soft);
+  color: #4E7247;
+}
+
+/* --- THANH ĐIỀU KHIỂN DƯỚI ĐÁY --- */
+.control-dock {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 253, 249, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--ink-brown);
+  border-radius: 22px;
+  padding: 7px 12px;
+  box-shadow: var(--shadow-cozy);
+}
+
+.dpad-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dpad-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.key-btn {
+  width: 30px;
+  height: 26px;
+  border: 1.5px solid var(--ink-brown);
+  border-radius: 8px;
+  background: var(--bg-cream);
+  color: var(--ink-brown);
+  font: 800 13px/1 'Nunito', sans-serif;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.1s ease;
+}
+
+.dpad-mid .key-btn {
+  height: 22px;
+  font-size: 11px;
+}
+
+.key-btn:hover,
+.key-btn.is-pressed {
+  background: var(--accent-sage);
+  transform: translateY(1px);
+}
+
+.dock-divider {
+  width: 1.5px;
+  height: 30px;
+  background: var(--border-soft);
+  margin: 0 2px;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  border: 1.5px solid var(--ink-brown);
+  color: var(--ink-brown);
+  font: 700 13px/1 'Nunito', sans-serif;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.action-btn:hover {
+  transform: translateY(-1px);
+}
+
+.action-btn:active,
+.action-btn.is-pressed {
+  transform: translateY(1px);
+}
+
+.action-mint {
+  background: var(--accent-sage-soft);
+}
+.action-mint:hover {
+  background: var(--accent-sage);
+}
+
+.action-peach {
+  background: var(--accent-peach-soft);
+}
+.action-peach:hover {
+  background: var(--accent-peach);
+}
+
+.action-ghost {
+  background: var(--surface-milk);
+}
+.action-ghost:hover {
+  background: var(--surface-warm);
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--ink-brown);
+  background: var(--surface-milk);
+  font: 800 11px/1.2 'Nunito', sans-serif;
+  color: var(--ink-brown);
+}
+
+/* --- MODAL CHUNG --- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(92, 75, 67, 0.24);
+  backdrop-filter: blur(4px);
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.card-modal {
+  width: 100%;
+  background: var(--surface-milk);
+  border: 1.5px solid var(--ink-brown);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-cozy);
+  padding: 22px 24px;
+  color: var(--ink-brown);
+  user-select: text;
+  animation: modalSoftIn 0.22s var(--ease-soft);
+}
+
+@keyframes modalSoftIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.modal-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.icon-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-brown);
+  background: var(--bg-cream);
+  color: var(--ink-brown);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.icon-close:hover {
+  background: var(--accent-peach);
+}
+
+/* --- THIỆP IDLE OFFLINE EARNINGS --- */
+.idle-card {
+  max-width: 440px;
+  text-align: center;
+  position: relative;
+  background: linear-gradient(180deg, #FFFDF9 0%, #FAF6F0 100%);
+}
+
+.postcard-stamp {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 10px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--accent-sage-soft);
+  border: 1.5px dashed var(--ink-brown);
+  font-size: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--ink-muted);
+}
+
+.idle-card h2 {
+  margin: 0 0 10px;
+  font-size: 21px;
+}
+
+.idle-message {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.coin-highlight {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-butter);
+  color: var(--ink-brown);
+}
+
+.idle-note {
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.idle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* --- NÚT BẤM CHUẨN COZY --- */
+.btn-primary,
+.btn-soft,
+.btn-peach {
+  border: 1.5px solid var(--ink-brown);
+  border-radius: var(--radius-md);
+  padding: 9px 16px;
+  font: 700 14px/1.2 'Nunito', sans-serif;
+  color: var(--ink-brown);
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.btn-primary {
+  background: var(--accent-sage);
+}
+.btn-primary:hover {
+  background: var(--accent-sage-deep);
+  color: #FFFDF9;
+}
+
+.btn-soft {
+  background: var(--bg-cream);
+}
+.btn-soft:hover {
+  background: var(--surface-warm);
+}
+
+.btn-peach {
+  background: var(--accent-peach);
+}
+.btn-peach:hover {
+  background: var(--accent-peach-deep);
+}
+
+/* --- KHO TỪ VỰNG & ÔN TẬP --- */
+.vocab-card {
+  max-width: 660px;
+  max-height: min(86vh, 690px);
+  display: flex;
+  flex-direction: column;
+}
+
+.challenge-card {
+  max-width: 500px;
+}
+
+.tab-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  border-bottom: 1.5px solid var(--border-soft);
+  padding-bottom: 10px;
+}
+
+.tab-btn {
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font: 700 13.5px/1 'Nunito', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tab-btn:hover {
+  color: var(--ink-brown);
+  background: var(--bg-cream);
+}
+
+.tab-btn.active {
+  background: var(--accent-sage-soft);
+  border-color: var(--ink-brown);
+  color: var(--ink-brown);
+}
+
+.tab-panel {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.tab-panel.active {
+  display: flex;
+}
+
+.mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.mode-pill {
+  border: 1.5px solid var(--border-soft);
+  background: var(--bg-cream);
+  color: var(--ink-brown);
+  border-radius: var(--radius-pill);
+  padding: 6px 13px;
+  font: 700 12.5px/1 'Nunito', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mode-pill.active {
+  background: var(--accent-peach-soft);
+  border-color: var(--ink-brown);
+}
+
+/* --- HỘP ÔN TẬP (STUDY BOX) --- */
+.study-box {
+  background: var(--bg-cream);
+  border: 1.5px solid var(--ink-brown);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.prompt-tag {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.btn-audio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--ink-brown);
+  border-radius: var(--radius-pill);
+  background: var(--surface-milk);
+  color: var(--ink-brown);
+  padding: 5px 12px;
+  font: 700 12.5px/1 'Nunito', sans-serif;
+  cursor: pointer;
+}
+
+.btn-audio:hover {
+  background: var(--accent-sage-soft);
+}
+
+.prompt-main {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.45;
+  text-align: center;
+  padding: 8px 4px;
+}
+
+.prompt-cloze-blank {
+  display: inline-block;
+  min-width: 78px;
+  border-bottom: 2px dashed var(--ink-brown);
+  color: var(--ink-muted);
+  margin: 0 4px;
+}
+
+.prompt-hint {
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  margin-top: -6px;
+}
+
+.answer-row {
+  display: flex;
+  gap: 8px;
+}
+
+.soft-input,
+.soft-select,
+.soft-textarea {
+  width: 100%;
+  border: 1.5px solid var(--ink-brown);
+  border-radius: 12px;
+  background: var(--surface-milk);
+  color: var(--ink-brown);
+  padding: 9px 12px;
+  font: 600 14px/1.4 'Nunito', sans-serif;
+  outline: none;
+  transition: box-shadow 0.15s ease;
+}
+
+.soft-input:focus,
+.soft-select:focus,
+.soft-textarea:focus {
+  box-shadow: 0 0 0 3px rgba(157, 192, 149, 0.35);
+}
+
+.soft-select {
+  width: auto;
+  min-width: 135px;
+}
+
+.study-feedback {
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  border: 1.5px solid var(--ink-brown);
+}
+
+.study-feedback.ok {
+  background: var(--accent-sage-soft);
+}
+
+.study-feedback.miss {
+  background: var(--accent-peach-soft);
+}
+
+.srs-rate-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.rate-btn {
+  border: 1.5px solid var(--ink-brown);
+  border-radius: 11px;
+  background: var(--surface-milk);
+  color: var(--ink-brown);
+  padding: 8px 6px;
+  font: 700 12px/1.25 'Nunito', sans-serif;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.rate-btn:hover {
+  background: var(--accent-sage-soft);
+}
+
+.rate-btn[data-q="1"]:hover {
+  background: var(--accent-peach-soft);
+}
+
+.rate-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.shortcut-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* --- DANH SÁCH TỪ & NHẬP QUIZLET --- */
+.list-toolbar {
+  display: flex;
+  gap: 8px;
+}
+
+.quick-add-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr auto;
+  gap: 7px;
+}
+
+.vocab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.vocab-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-cream);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 13px;
+  padding: 9px 12px;
+}
+
+.vocab-item-main {
+  min-width: 0;
+}
+
+.vocab-word-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vocab-word {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.vocab-meaning {
+  font-size: 13.5px;
+  color: var(--ink-brown);
+}
+
+.vocab-example {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.vocab-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mini-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-milk);
+  border: 1px solid var(--border-soft);
+  color: var(--ink-muted);
+}
+
+.mini-pill.due {
+  background: var(--accent-peach-soft);
+  color: var(--ink-brown);
+}
+
+.mini-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-soft);
+  background: var(--surface-milk);
+  color: var(--ink-brown);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.mini-icon-btn:hover {
+  border-color: var(--ink-brown);
+  background: var(--accent-sage-soft);
+}
+
+.mini-icon-btn.del:hover {
+  background: var(--accent-peach);
+}
+
+.import-guide {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  background: var(--bg-cream);
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--ink-brown);
+}
+
+.import-guide code {
+  background: var(--surface-milk);
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: var(--ink-brown);
+  font-weight: 700;
+}
+
+.import-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.import-preview {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.import-btns {
+  display: flex;
+  gap: 8px;
+}
+
+/* --- TOAST THÔNG BÁO DỊU NHẸ --- */
+.toast-stack {
+  position: fixed;
+  top: 66px;
+  right: 18px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--surface-milk);
+  border: 1.5px solid var(--ink-brown);
+  border-radius: var(--radius-pill);
+  padding: 8px 15px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-float);
+  animation: modalSoftIn 0.2s var(--ease-soft);
+}
+
+.toast.sage {
+  background: var(--accent-sage-soft);
+}
+
+.toast.peach {
+  background: var(--accent-peach-soft);
+}
+
+/* --- RESPONSIVE CHO MÀN HÌNH NHỎ --- */
+@media (max-width: 640px) {
+  .hud-top {
+    top: 10px;
+    padding: 0 10px;
+  }
+
+  .stat-pill {
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+
+  .control-dock {
+    padding: 6px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .action-btn {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+
+  .quick-add-form {
+    grid-template-columns: 1fr;
+  }
+
+  .srs-rate-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
