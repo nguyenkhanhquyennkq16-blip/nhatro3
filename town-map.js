@@ -1,20 +1,19 @@
 /**
  * ============================================================================
- * COZY APARTMENT — 2.5D TOWN DECORATION & 4 FACILITIES MODULE (town-map.js)
+ * COZY APARTMENT — 2.5D COZY CEL-SHADED DECORATION & 4 FACILITIES (town-map.js)
  * ============================================================================
- * Module độc lập mở rộng cho building.js (Bản Đồ Thị Trấn 2.5D Isometric):
- *  1. Chế độ "Trang trí phố" (giống thanh chọn dưới đáy trong Happy Citizens):
- *     Đổi ngay loại cây dọc vỉa hè: Cây thông xanh, Cây hoa anh đào hồng,
- *     Cây kem pastel, Bụi hoa nhỏ — tự động lưu vào localStorage.
- *  2. 4 Khu Tiện Ích 2.5D quanh ngã tư đường phố (tự mở khóa & sáng đèn theo cấp):
- *     - Quầy Lễ Tân & Trạm Giao Hàng (Lv.1)
- *     - Tiệm Giặt Sấy Tự Động (Lv.2)
- *     - Khu Ăn Uống & Cà Phê (Lv.3)
- *     - Phòng Tập Gym & Yoga (Lv.5)
- *     Click vào tiện ích mở thẻ nâng cấp (Lv.1 -> Lv.3) bằng Xu + 1 từ vựng đến hạn
- *     trong srs.js, cộng % tăng giá thuê cho toàn bộ nhà trọ.
- *
- * Bảo toàn 100% các file & khóa localStorage cũ. Lưu riêng tại: cozy_apt_town_map_v1
+ * Phiên bản đồng bộ hoàn toàn với building.js mới (Cozy Cel-Shaded 2.5D):
+ *  1. Tuyệt đối không ghi đè hay cản trở camera.zoom, wheel và điều khiển
+ *     phím mũi tên (↑ ↓ ← →) / WASD / D-pad của building.js.
+ *  2. Mỹ thuật Cozy Cel-Shaded 2.5D đồng bộ 100% cho 4 Khu Tiện Ích & 4 loại Cây:
+ *     - Viền nâu sô-cô-la ấm #523B31 mảnh mượt (không dùng viền đen hay màu neon).
+ *     - Mọi công trình & cây trang trí đều có bóng đổ mềm dưới đất rgba(62, 54, 72, 0.16)
+ *       và tô 2–3 sắc độ sáng–tối rõ khối.
+ *     - 4 Khu Tiện Ích: Quầy Lễ Tân & Giao Hàng (Lv.1), Tiệm Giặt Sấy (Lv.2),
+ *       Quán Cà Phê & Ăn Uống (Lv.3), Phòng Gym & Yoga (Lv.5).
+ *     - Khi trời chuyển Chiều / Tối, bảng hiệu, đèn dây & cửa sổ của 4 khu tiện ích
+ *       tự động phát quầng ánh sáng vàng ấm (radialGradient) lung linh, ấm cúng.
+ *  3. Bảo toàn tuyệt đối localStorage cũ (lưu tách biệt tại cozy_apt_town_map_v1).
  */
 (function (global) {
   'use strict';
@@ -26,7 +25,11 @@
     storageKey: 'cozy_apt_town_map_v1',
 
     palette: {
-      outline: '#5C4B43',
+      outline: '#523B31',               // Viền nâu sô-cô-la ấm mảnh mượt
+      shadow: 'rgba(62, 54, 72, 0.16)', // Bóng đổ mềm bán trong suốt đồng bộ building.js
+      plazaFill: '#F4E9CC',             // Nền lát kem cát ấm đồng bộ lối đi building.js
+      plazaBorder: '#DFCFA8',
+      plazaLocked: '#DCE1C6',
       milk: '#FFFDF9',
       cream: '#FAF6F0',
       sage: '#9DC095',
@@ -34,58 +37,57 @@
       peach: '#F3C6C6',
       peachSoft: '#FBEFEF',
       butter: '#F6DF9B',
-      barrierYellow: '#F4CE5C',
-      barrierDark: '#47413D',
+      woodTop: '#CFA67C',
+      woodShade: '#B68A61',
+      woodPost: '#7D5C43',
     },
 
-    // 4 mẫu cây trang trí vỉa hè cho thanh chọn "Trang trí phố"
+    // 4 mẫu cây trang trí dọc vỉa hè cho thanh chọn "Trang trí phố"
     treeStyles: [
       {
         id: 'pine',
         name: 'Cây thông xanh',
         shortName: 'Thông xanh',
         icon: '🌲',
-        swatch: '#7FAE7C',
-        desc: 'Tán thông 3 tầng xanh mát dọc vỉa hè.',
+        swatch: '#79BC6E',
+        desc: 'Tán thông 3 tầng 2 sắc độ sáng–tối xanh mát dọc vỉa hè.',
       },
       {
         id: 'sakura',
         name: 'Cây hoa anh đào hồng',
         shortName: 'Anh đào hồng',
         icon: '🌸',
-        swatch: '#F6B8C9',
-        desc: 'Hoa anh đào pastel nở rộ kèm cánh hoa rơi nhẹ.',
+        swatch: '#F2A8B8',
+        desc: 'Hoa anh đào hồng phấn bồng bềnh kèm cánh hoa rơi dịu.',
       },
       {
         id: 'pastelCream',
         name: 'Cây kem pastel',
         shortName: 'Kem pastel',
         icon: '🍦',
-        swatch: '#F7DCAD',
-        desc: 'Tán tròn bồng bềnh sắc kem bơ, dâu & bạc hà dịu mắt.',
+        swatch: '#F6DFB4',
+        desc: 'Tán tròn 2 tầng sắc kem bơ, dâu & bạc hà dịu mắt.',
       },
       {
         id: 'flowerBush',
         name: 'Bụi hoa nhỏ',
         shortName: 'Bụi hoa nhỏ',
         icon: '🌼',
-        swatch: '#B9DC9E',
-        desc: 'Bụi lá thấp xinh xắn điểm hoa pastel quanh lối đi.',
+        swatch: '#A7D392',
+        desc: 'Bụi lá cắt tỉa tròn xinh xắn điểm hoa pastel quanh lối đi.',
       },
     ],
 
-    // 28 tọa độ trồng cây dọc vỉa hè & viền công viên (tránh toàn bộ nhà, đèn, ghế đá, ngã tư & 4 tiện ích)
+    // 25 vị trí cây cảnh dọc vỉa hè & công viên — đã căn né trọn nhà, bồn hoa, đèn, ghế & 4 tiện ích
     sidewalkTreeSpots: [
-      // Dọc vỉa hè phía Bắc đại lộ trung tâm (gy = 6.08)
-      { gx: 1.25, gy: 6.08, size: 0.94, tone: 0 },
-      { gx: 4.18, gy: 6.08, size: 0.90, tone: 1 },
-      { gx: 5.52, gy: 6.08, size: 0.95, tone: 2 },
-      { gx: 7.98, gy: 6.08, size: 0.88, tone: 0 },
-      { gx: 9.32, gy: 6.08, size: 0.96, tone: 1 },
-      { gx: 11.88, gy: 6.08, size: 0.92, tone: 2 },
-      { gx: 16.45, gy: 6.08, size: 0.94, tone: 0 },
-      { gx: 19.45, gy: 6.08, size: 0.90, tone: 1 },
-      { gx: 21.05, gy: 6.08, size: 0.98, tone: 2 },
+      // Dọc vỉa hè phía Bắc đại lộ trung tâm (gy = 6.06..6.08)
+      { gx: 1.10, gy: 6.08, size: 0.94, tone: 0 },
+      { gx: 4.85, gy: 6.06, size: 0.92, tone: 1 },
+      { gx: 8.65, gy: 6.06, size: 0.94, tone: 2 },
+      { gx: 12.26, gy: 6.06, size: 0.92, tone: 0 },
+      { gx: 16.45, gy: 6.08, size: 0.94, tone: 1 },
+      { gx: 19.45, gy: 6.08, size: 0.90, tone: 2 },
+      { gx: 21.05, gy: 6.08, size: 0.98, tone: 0 },
 
       // Dọc vỉa hè phía Nam đại lộ trung tâm (gy = 10.12)
       { gx: 0.85, gy: 10.12, size: 0.95, tone: 1 },
@@ -93,25 +95,24 @@
       { gx: 5.52, gy: 10.12, size: 0.93, tone: 0 },
       { gx: 7.98, gy: 10.12, size: 0.90, tone: 1 },
       { gx: 9.32, gy: 10.12, size: 0.96, tone: 2 },
-      { gx: 11.88, gy: 10.12, size: 0.91, tone: 0 },
+      { gx: 11.98, gy: 10.12, size: 0.91, tone: 0 },
       { gx: 16.35, gy: 10.12, size: 0.95, tone: 1 },
       { gx: 19.55, gy: 10.12, size: 0.92, tone: 2 },
       { gx: 21.05, gy: 10.12, size: 0.98, tone: 0 },
 
-      // Hàng cây công viên viền ngoài khu trọ (không đè lên 4 công trình tiện ích)
-      { gx: 0.55, gy: 1.45, size: 1.06, tone: 0 },
+      // Hàng cây viền công viên quanh thị trấn (cân đối, không chạm scenicTrees của building.js)
+      { gx: 0.55, gy: 1.25, size: 1.04, tone: 0 },
       { gx: 2.95, gy: 1.20, size: 0.96, tone: 1 },
-      { gx: 4.85, gy: 1.25, size: 0.92, tone: 2 },
-      { gx: 8.65, gy: 1.25, size: 0.94, tone: 0 },
-      { gx: 20.45, gy: 2.35, size: 1.06, tone: 1 },
-      { gx: 20.45, gy: 5.10, size: 0.92, tone: 2 },
-      { gx: 0.55, gy: 14.70, size: 1.04, tone: 1 },
-      { gx: 4.85, gy: 14.85, size: 0.96, tone: 0 },
-      { gx: 8.55, gy: 14.85, size: 0.94, tone: 2 },
-      { gx: 20.45, gy: 13.75, size: 1.05, tone: 0 },
+      { gx: 4.85, gy: 1.15, size: 0.92, tone: 2 },
+      { gx: 20.65, gy: 5.15, size: 0.94, tone: 1 },
+      { gx: 0.55, gy: 14.75, size: 1.02, tone: 0 },
+      { gx: 2.95, gy: 14.85, size: 0.95, tone: 2 },
+      { gx: 4.85, gy: 14.85, size: 0.96, tone: 1 },
+      { gx: 8.55, gy: 14.85, size: 0.94, tone: 0 },
+      { gx: 20.55, gy: 14.25, size: 1.04, tone: 2 },
     ],
 
-    // 4 Khu Tiện Ích Xung Quanh Ngã Tư Khu Trọ trên bản đồ 2.5D
+    // 4 Khu Tiện Ích 2.5D quanh ngã tư khu phố
     facilities: [
       {
         id: 'reception',
@@ -123,10 +124,10 @@
         gy: 0.35,
         w: 2.45,
         d: 1.75,
-        walkwaySide: 'east', // Nối thẳng ra vỉa hè phố nhánh gx = 12.7
+        walkwaySide: 'east',
         maxLevel: 3,
         upgradeCosts: [0, 90, 210],
-        rentBoostPct: [4, 10, 18],      // % tăng giá thuê toàn bộ nhà trọ
+        rentBoostPct: [4, 10, 18],
         heartBonus: [0, 5, 10],
         passiveCoinsPerMin: [2, 5, 9],
         desc: 'Đón tiếp khách thuê, giữ chìa khóa và nhận bưu kiện giao nhanh cho cả khu phố.',
@@ -153,15 +154,15 @@
       },
       {
         id: 'cafe',
-        name: 'Khu Ăn Uống & Cà Phê',
-        shortName: 'Ăn Uống & Cà Phê',
+        name: 'Quán Cà Phê & Ăn Uống',
+        shortName: 'Cà Phê & Ăn Uống',
         icon: '☕',
         unlockLevel: 3,
         gx: 16.35,
         gy: 0.35,
         w: 2.75,
         d: 1.75,
-        walkwaySide: 'west', // Nối thẳng ra vỉa hè phố nhánh gx = 15.9
+        walkwaySide: 'west',
         maxLevel: 3,
         upgradeCosts: [0, 130, 290],
         rentBoostPct: [6, 14, 24],
@@ -172,7 +173,7 @@
       },
       {
         id: 'gym',
-        name: 'Phòng Tập Gym & Yoga',
+        name: 'Phòng Gym & Yoga',
         shortName: 'Gym & Yoga',
         icon: '🏋️',
         unlockLevel: 5,
@@ -201,7 +202,7 @@
       facilities[f.id] = { level: 1 };
     }
     return {
-      treeStyle: 'pine', // Mặc định: Cây thông xanh
+      treeStyle: 'pine',
       facilities,
     };
   }
@@ -238,7 +239,7 @@
   }
 
   // ==========================================================================
-  // 3. TRẠNG THÁI MỞ KHÓA & % TĂNG GIÁ THUÊ TOÀN KHU TRỌ
+  // 3. TRẠNG THÁI MỞ KHÓA, % TĂNG GIÁ THUÊ & ĐỒNG BỘ ÁNH SÁNG NGÀY/CHIỀU/TỐI
   // ==========================================================================
   function getTownLevel() {
     return global.TOWN_STATE?.level || global.BuildingEngine?.getTownState?.()?.level || 1;
@@ -262,8 +263,66 @@
     return pct;
   }
 
+  let mirroredTimeOverride = null;
+
+  function syncTimePreviewFromBuilding() {
+    // 1. Bắt đồng bộ khi gọi BuildingEngine.setTimePreview(mode)
+    if (
+      global.BuildingEngine &&
+      typeof global.BuildingEngine.setTimePreview === 'function' &&
+      !global.BuildingEngine._tmTimeHooked
+    ) {
+      const origSetTime = global.BuildingEngine.setTimePreview.bind(global.BuildingEngine);
+      global.BuildingEngine._tmTimeHooked = true;
+      global.BuildingEngine.setTimePreview = function (mode) {
+        mirroredTimeOverride = mode ?? null;
+        return origSetTime(mode);
+      };
+    }
+  }
+
+  function getLightingPhase() {
+    // Đọc đồng bộ trạng thái nút ☀ / 🌇 / 🌙 của building.js nếu người chơi bấm xem thử
+    const toggleBtn = document.getElementById('townTimeToggle');
+    if (toggleBtn) {
+      const ttl = toggleBtn.title || '';
+      if (toggleBtn.classList.contains('is-night') || ttl.includes('Ban đêm')) {
+        return { mode: 'night', nightAlpha: 1, duskAlpha: 0 };
+      }
+      if (ttl.includes('Hoàng hôn')) {
+        return { mode: 'dusk', nightAlpha: 0, duskAlpha: 1 };
+      }
+      if (ttl.includes('Ban ngày')) {
+        return { mode: 'day', nightAlpha: 0, duskAlpha: 0 };
+      }
+    }
+
+    if (mirroredTimeOverride === 'night') return { mode: 'night', nightAlpha: 1, duskAlpha: 0 };
+    if (mirroredTimeOverride === 'dusk') return { mode: 'dusk', nightAlpha: 0, duskAlpha: 1 };
+    if (mirroredTimeOverride === 'day') return { mode: 'day', nightAlpha: 0, duskAlpha: 0 };
+
+    // Tự động đồng bộ khung giờ với residents.js (khớp chính xác đường cong ánh sáng của building.js)
+    const tInfo = global.ResidentsEngine?.getTimeInfo?.();
+    if (!tInfo) return { mode: 'day', nightAlpha: 0, duskAlpha: 0 };
+
+    const h = tInfo.hour + (tInfo.minute || 0) / 60;
+    if (h >= 19.5 || h < 5.0) return { mode: 'night', nightAlpha: 1, duskAlpha: 0 };
+    if (h >= 18.0 && h < 19.5) {
+      const k = (h - 18.0) / 1.5;
+      return { mode: 'night', nightAlpha: k, duskAlpha: 1 - k };
+    }
+    if (h >= 5.0 && h < 6.2) {
+      const k = 1 - (h - 5.0) / 1.2;
+      return { mode: 'night', nightAlpha: k, duskAlpha: (1 - k) * 0.4 };
+    }
+    if (h >= 16.5 && h < 18.0) {
+      const k = (h - 16.5) / 1.5;
+      return { mode: 'dusk', nightAlpha: 0, duskAlpha: k };
+    }
+    return { mode: 'day', nightAlpha: 0, duskAlpha: 0 };
+  }
+
   function syncRentBoostToSystems() {
-    // 1. Nối % tăng giá thuê vào BuildingEngine.getRoomRentPerCycle (chỉ wrap 1 lần)
     if (
       global.BuildingEngine &&
       typeof global.BuildingEngine.getRoomRentPerCycle === 'function' &&
@@ -278,7 +337,6 @@
       };
     }
 
-    // 2. Đồng bộ thu nhập thụ động ngoại tuyến (IdleEarnings trong srs.js)
     if (global.CozyBridge && typeof global.CozyBridge.setCoinsPerMinute === 'function') {
       let perMin = 4;
       for (const f of TOWN_MAP_CONFIG.facilities) {
@@ -295,8 +353,21 @@
   }
 
   // ==========================================================================
-  // 4. TIỆN ÍCH VẼ 2.5D ISOMETRIC ĐỒNG BỘ 100% VỚI BUILDING.JS
+  // 4. TIỆN ÍCH VẼ COZY CEL-SHADED 2.5D (VIỀN #523B31, BÓNG MỀM & 2–3 SẮC ĐỘ)
   // ==========================================================================
+  let rawSaveFn = null;
+  let rawRestoreFn = null;
+
+  function safeSave(ctx) {
+    if (rawSaveFn) rawSaveFn();
+    else ctx.save();
+  }
+
+  function safeRestore(ctx) {
+    if (rawRestoreFn) rawRestoreFn();
+    else ctx.restore();
+  }
+
   function isoToWorld(gx, gy) {
     if (global.BuildingEngine && typeof global.BuildingEngine.isoToWorld === 'function') {
       return global.BuildingEngine.isoToWorld(gx, gy);
@@ -313,11 +384,18 @@
     return { gx: (a + b) / 2, gy: (b - a) / 2 };
   }
 
-  function setOutline(ctx, w = 1.6) {
+  function setOutline(ctx, w = 1.45) {
     ctx.strokeStyle = TOWN_MAP_CONFIG.palette.outline;
     ctx.lineWidth = w;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+  }
+
+  function drawSoftShadowEllipse(ctx, x, y, rx, ry) {
+    ctx.fillStyle = TOWN_MAP_CONFIG.palette.shadow;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function fillPoly(ctx, pts, fill, strokeW = 0) {
@@ -348,7 +426,7 @@
     fillPoly(ctx, [p0, p1, p2, p3], fill, strokeW);
   }
 
-  function drawIsoBox(ctx, gx, gy, w, d, h, colors, strokeW = 1.5, baseElev = 0) {
+  function drawIsoBox(ctx, gx, gy, w, d, h, colors, strokeW = 1.4, baseElev = 0) {
     const t0 = isoToWorld(gx, gy);
     const t1 = isoToWorld(gx + w, gy);
     const t2 = isoToWorld(gx + w, gy + d);
@@ -378,7 +456,7 @@
     fillPoly(ctx, top, colors.top, strokeW);
   }
 
-  function drawIsoFace(ctx, gx1, gy1, gx2, gy2, h, fill, strokeW = 1.4, baseElev = 0) {
+  function drawIsoFace(ctx, gx1, gy1, gx2, gy2, h, fill, strokeW = 1.35, baseElev = 0) {
     const a = isoToWorld(gx1, gy1);
     const b = isoToWorld(gx2, gy2);
     fillPoly(
@@ -395,324 +473,387 @@
   }
 
   // ==========================================================================
-  // 5. VẼ 4 LOẠI CÂY TRANG TRÍ VỈA HÈ (THÔNG XANH, ANH ĐÀO, KEM PASTEL, BỤI HOA)
+  // 5. VẼ 4 LOẠI CÂY TRANG TRÍ COZY CEL-SHADED (BÓNG MỀM + 2 SẮC ĐỘ + VIỀN #523B31)
   // ==========================================================================
   let animTime = 0;
 
   function drawDecorTree(ctx, spot) {
     const pt = isoToWorld(spot.gx, spot.gy);
     const s = spot.size || 1;
-    const sway = Math.sin(animTime * 1.6 + spot.gx * 0.9 + spot.gy * 0.4) * 1.4;
+    const sway = Math.sin(animTime * 1.55 + spot.gx * 0.9 + spot.gy * 0.4) * 1.35;
     const style = mapState.treeStyle;
 
-    ctx.save();
+    safeSave(ctx);
 
-    // Bóng tròn mềm dưới gốc cây
-    ctx.fillStyle = 'rgba(72, 90, 62, 0.17)';
-    ctx.beginPath();
-    ctx.ellipse(
-      pt.x,
-      pt.y + 2.5,
-      (style === 'flowerBush' ? 16 : 19) * s,
-      (style === 'flowerBush' ? 7.5 : 9.5) * s,
-      0,
-      0,
-      Math.PI * 2
+    // Bóng đổ mềm bán trong suốt dưới gốc cây (đồng bộ building.js)
+    drawSoftShadowEllipse(
+      ctx,
+      pt.x + 2.6 * s,
+      pt.y + 2.8 * s,
+      (style === 'flowerBush' ? 16.5 : 19.5) * s,
+      (style === 'flowerBush' ? 7.8 : 9.4) * s
     );
-    ctx.fill();
 
     if (style === 'pine') {
-      // --- (1) CÂY THÔNG XANH 3 TẦNG ---
-      ctx.fillStyle = '#9D7356';
-      setOutline(ctx, 1.5);
+      // --- (1) CÂY THÔNG XANH 3 TẦNG — TÔ 2 SẮC ĐỘ SÁNG (TRÁI) & BÓNG (PHẢI) ---
+      // Thân gỗ 2 sắc độ
+      ctx.fillStyle = '#8F6A52';
+      setOutline(ctx, 1.45);
       ctx.beginPath();
       ctx.roundRect(pt.x - 3.6 * s, pt.y - 16 * s, 7.2 * s, 17 * s, 2.5);
       ctx.fill();
+      ctx.fillStyle = '#A88166';
+      ctx.fillRect(pt.x - 3.0 * s, pt.y - 15 * s, 3.0 * s, 15 * s);
+      ctx.beginPath();
+      ctx.roundRect(pt.x - 3.6 * s, pt.y - 16 * s, 7.2 * s, 17 * s, 2.5);
       ctx.stroke();
 
       const tiers = [
-        { y: -12, w: 20, h: 17, col: '#6F9F72' },
-        { y: -23, w: 16, h: 16, col: '#82B382' },
-        { y: -33, w: 11.5, h: 15, col: '#98C794' },
+        { y: -12, w: 19.5, h: 17, light: '#74B568', dark: '#558E4C' },
+        { y: -23, w: 15.5, h: 16, light: '#83C476', dark: '#619D57' },
+        { y: -33, w: 11.2, h: 15, light: '#95D486', dark: '#6FA964' },
       ];
       for (let i = 0; i < tiers.length; i++) {
         const t = tiers[i];
         const sw = sway * (0.4 + i * 0.35);
-        fillPoly(
-          ctx,
-          [
-            { x: pt.x + sw, y: pt.y + (t.y - t.h) * s },
-            { x: pt.x - t.w * s + sw * 0.4, y: pt.y + t.y * s },
-            { x: pt.x + t.w * s + sw * 0.4, y: pt.y + t.y * s },
-          ],
-          t.col,
-          1.55
-        );
+        const apex = { x: pt.x + sw, y: pt.y + (t.y - t.h) * s };
+        const leftPt = { x: pt.x - t.w * s + sw * 0.4, y: pt.y + t.y * s };
+        const rightPt = { x: pt.x + t.w * s + sw * 0.4, y: pt.y + t.y * s };
+        const midBot = { x: pt.x + 1.2 * s + sw * 0.4, y: pt.y + (t.y + 1.4) * s };
+
+        // Nền tối mặt bóng bên phải
+        fillPoly(ctx, [apex, leftPt, midBot, rightPt], t.dark, 0);
+        // Nửa mặt hứng nắng bên trái sáng hơn
+        fillPoly(ctx, [apex, leftPt, midBot], t.light, 0);
+        // Viền nâu ấm mượt #523B31
+        fillPoly(ctx, [apex, leftPt, midBot, rightPt], null, 1.45);
       }
-      ctx.fillStyle = 'rgba(255, 253, 245, 0.45)';
-      ctx.beginPath();
-      ctx.arc(pt.x - 1.5 * s + sway, pt.y - 42 * s, 2.3 * s, 0, Math.PI * 2);
-      ctx.fill();
     } else if (style === 'sakura') {
-      // --- (2) CÂY HOA ANH ĐÀO HỒNG + CÁNH HOA RƠI NHẸ ---
-      ctx.fillStyle = '#8F6A58';
-      setOutline(ctx, 1.5);
+      // --- (2) CÂY HOA ANH ĐÀO HỒNG PHẤN (#F2A8B8 / #DF8EA1 / #FAD0D9) ---
+      ctx.fillStyle = '#87614C';
+      setOutline(ctx, 1.45);
       ctx.beginPath();
       ctx.roundRect(pt.x - 4 * s, pt.y - 25 * s, 8 * s, 26 * s, 3);
       ctx.fill();
+      ctx.fillStyle = '#A17962';
+      ctx.fillRect(pt.x - 3.3 * s, pt.y - 24 * s, 3.2 * s, 24 * s);
+      ctx.beginPath();
+      ctx.roundRect(pt.x - 4 * s, pt.y - 25 * s, 8 * s, 26 * s, 3);
       ctx.stroke();
 
-      ctx.fillStyle = '#EFA8BC';
+      // Lớp tán bóng bên dưới/phải
+      ctx.fillStyle = '#DF8EA1';
       ctx.beginPath();
-      ctx.arc(pt.x - 12 * s + sway * 0.7, pt.y - 29 * s, 12.5 * s, 0, Math.PI * 2);
-      ctx.arc(pt.x + 12 * s + sway * 0.7, pt.y - 28 * s, 12 * s, 0, Math.PI * 2);
+      ctx.arc(pt.x - 11.5 * s + sway * 0.65, pt.y - 28 * s, 12 * s, 0, Math.PI * 2);
+      ctx.arc(pt.x + 11.5 * s + sway * 0.65, pt.y - 27 * s, 11.8 * s, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#FAD0DD';
+      // Tán chính hồng phấn
+      ctx.fillStyle = '#F2A8B8';
       ctx.beginPath();
-      ctx.arc(pt.x + sway, pt.y - 39 * s, 16 * s, 0, Math.PI * 2);
+      ctx.arc(pt.x + sway, pt.y - 38 * s, 16 * s, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      const petals = [[-7, -41], [6, -37], [-3, -31], [11, -27], [-12, -28]];
-      for (const [ox, oy] of petals) {
-        ctx.fillStyle = '#FFF5F8';
+      // Chùm sáng hứng nắng pastel trên đỉnh trái
+      ctx.fillStyle = '#FAD0D9';
+      ctx.beginPath();
+      ctx.arc(pt.x - 4.8 * s + sway, pt.y - 43 * s, 9.2 * s, 0, Math.PI * 2);
+      ctx.arc(pt.x + 5.8 * s + sway, pt.y - 36.5 * s, 5.8 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Điểm hoa trắng kem dịu
+      for (const [ox, oy] of [[-7, -41], [4, -39], [-9, -30], [9, -28]]) {
+        ctx.fillStyle = '#FFF6F8';
         ctx.beginPath();
-        ctx.arc(pt.x + ox * s + sway * 0.8, pt.y + oy * s, 2.3 * s, 0, Math.PI * 2);
+        ctx.arc(pt.x + ox * s + sway * 0.8, pt.y + oy * s, 2.0 * s, 0, Math.PI * 2);
         ctx.fill();
       }
 
+      // 2 cánh hoa rơi chậm mềm mại
       for (let p = 0; p < 2; p++) {
-        const cycle = (animTime * 0.45 + spot.gx * 0.37 + p * 0.5) % 1;
+        const cycle = (animTime * 0.42 + spot.gx * 0.37 + p * 0.5) % 1;
         const px = pt.x + (p === 0 ? -9 : 8) * s + Math.sin(cycle * 6 + p) * 5;
         const py = pt.y - 26 * s + cycle * 26 * s;
-        ctx.globalAlpha = Math.sin(cycle * Math.PI) * 0.85;
-        ctx.fillStyle = '#F9BDD0';
+        ctx.globalAlpha = Math.sin(cycle * Math.PI) * 0.82;
+        ctx.fillStyle = '#FAD0D9';
         ctx.beginPath();
-        ctx.ellipse(px, py, 2.4, 1.5, cycle * 4, 0, Math.PI * 2);
+        ctx.ellipse(px, py, 2.3, 1.4, cycle * 4, 0, Math.PI * 2);
         ctx.fill();
       }
     } else if (style === 'pastelCream') {
-      // --- (3) CÂY KEM PASTEL NGỌT NGÀO (2 TẦNG TRÒN MỀM) ---
-      ctx.fillStyle = '#C9A27E';
-      setOutline(ctx, 1.5);
+      // --- (3) CÂY KEM PASTEL NGỌT NGÀO (2 TẦNG TRÒN CEL-SHADED 2 SẮC ĐỘ) ---
+      ctx.fillStyle = '#B8906C';
+      setOutline(ctx, 1.45);
       ctx.beginPath();
       ctx.roundRect(pt.x - 3.8 * s, pt.y - 22 * s, 7.6 * s, 23 * s, 3);
       ctx.fill();
+      ctx.fillStyle = '#CFA883';
+      ctx.fillRect(pt.x - 3.1 * s, pt.y - 21 * s, 3.0 * s, 21 * s);
+      ctx.beginPath();
+      ctx.roundRect(pt.x - 3.8 * s, pt.y - 22 * s, 7.6 * s, 23 * s, 3);
       ctx.stroke();
 
+      // [màu sáng tầng dưới, màu bóng tầng dưới, màu sáng tầng trên, màu bóng tầng trên]
       const schemes = [
-        ['#FBE8C2', '#F7C9D4', '#FFFDF9'], // Kem bơ - dâu
-        ['#D2ECDB', '#FBE7BE', '#FFFDF9'], // Bạc hà - vani
-        ['#E6D8F7', '#F9CEDB', '#FFFDF9'], // Lavender - hồng sữa
+        ['#FAE7C2', '#E5CCA0', '#F7C9D4', '#E2AEBC'], // Kem bơ - dâu sữa
+        ['#D2ECDB', '#B5D6C1', '#FBE6BC', '#E5CB9A'], // Bạc hà - vani
+        ['#E5D7F6', '#CCB9E3', '#F8CDD9', '#E2B1C0'], // Lavender - hồng sữa
       ];
-      const [baseCol, topCol, dotCol] = schemes[spot.tone % schemes.length];
+      const [bLight, bDark, tLight, tDark] = schemes[spot.tone % schemes.length];
 
-      ctx.fillStyle = baseCol;
+      // Tầng kem dưới (nền bóng + mảng sáng bên trái trên)
+      ctx.fillStyle = bDark;
       ctx.beginPath();
-      ctx.ellipse(pt.x + sway * 0.5, pt.y - 25 * s, 16 * s, 12.5 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(pt.x + sway * 0.5, pt.y - 25 * s, 16 * s, 12.2 * s, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = bLight;
+      ctx.beginPath();
+      ctx.ellipse(pt.x - 2.4 * s + sway * 0.5, pt.y - 26.8 * s, 12.5 * s, 9.2 * s, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(pt.x + sway * 0.5, pt.y - 25 * s, 16 * s, 12.2 * s, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.fillStyle = topCol;
+      // Tầng kem trên (2 sắc độ sáng tối)
+      ctx.fillStyle = tDark;
       ctx.beginPath();
-      ctx.arc(pt.x + sway, pt.y - 38 * s, 11.5 * s, 0, Math.PI * 2);
+      ctx.arc(pt.x + sway, pt.y - 38 * s, 11.2 * s, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = tLight;
+      ctx.beginPath();
+      ctx.arc(pt.x - 1.8 * s + sway, pt.y - 39.6 * s, 8.6 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(pt.x + sway, pt.y - 38 * s, 11.2 * s, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.fillStyle = dotCol;
+      // Bông kem vani nhỏ trên đỉnh
+      ctx.fillStyle = '#FFFDF9';
       ctx.beginPath();
-      ctx.arc(pt.x + sway, pt.y - 49 * s, 3.2 * s, 0, Math.PI * 2);
+      ctx.arc(pt.x + sway, pt.y - 49 * s, 3.1 * s, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     } else {
-      // --- (4) BỤI HOA NHỎ XINH DỌC VỈA HÈ ---
-      setOutline(ctx, 1.5);
-      ctx.fillStyle = '#92BE83';
+      // --- (4) BỤI HOA NHỎ XINH (ĐỒNG BỘ SẮC RÀO CÂY #558E4C / #74B568) ---
+      setOutline(ctx, 1.4);
+      // Phần thân bụi cây xanh đậm
+      ctx.fillStyle = '#558E4C';
       ctx.beginPath();
-      ctx.arc(pt.x - 9 * s, pt.y - 6 * s, 8.5 * s, 0, Math.PI * 2);
-      ctx.arc(pt.x + 9 * s, pt.y - 6 * s, 8.2 * s, 0, Math.PI * 2);
+      ctx.arc(pt.x - 9 * s, pt.y - 6.2 * s, 8.6 * s, 0, Math.PI * 2);
+      ctx.arc(pt.x + 9 * s, pt.y - 6.2 * s, 8.3 * s, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#A9D297';
+      // Phần đỉnh bụi hứng nắng xanh tươi
+      ctx.fillStyle = '#74B568';
       ctx.beginPath();
-      ctx.arc(pt.x + sway * 0.35, pt.y - 11 * s, 10.5 * s, 0, Math.PI * 2);
+      ctx.arc(pt.x + sway * 0.35, pt.y - 10.8 * s, 10.6 * s, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
+      // Chùm sáng nhỏ trên đỉnh trái
+      ctx.fillStyle = '#92CE82';
+      ctx.beginPath();
+      ctx.arc(pt.x - 3 * s + sway * 0.35, pt.y - 13.5 * s, 5.2 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Các bông hoa nhỏ pastel dịu
       const blooms = [
-        [-8, -7, '#F5B5C8'],
-        [-2, -14, '#F8DF8C'],
-        [6, -12, '#FFFDF9'],
-        [9, -5, '#F5B5C8'],
-        [1, -6, '#F8DF8C'],
+        [-8, -7.2, '#F6B4C4'],
+        [-1.8, -13.8, '#F9E48E'],
+        [6, -11.5, '#FFFDF9'],
+        [9.2, -5.4, '#F6B4C4'],
+        [1.2, -6.4, '#F9E48E'],
       ];
       for (const [ox, oy, col] of blooms) {
         ctx.fillStyle = col;
         ctx.beginPath();
-        ctx.arc(pt.x + ox * s + sway * 0.25, pt.y + oy * s, 2.9 * s, 0, Math.PI * 2);
+        ctx.arc(pt.x + ox * s + sway * 0.25, pt.y + oy * s, 2.7 * s, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    ctx.restore();
+    safeRestore(ctx);
   }
 
   // ==========================================================================
-  // 6. VẼ 4 CÔNG TRÌNH TIỆN ÍCH 2.5D QUANH NGÃ TƯ (SÁNG ĐÈN KHI MỞ KHÓA)
+  // 6. VẼ 4 CÔNG TRÌNH TIỆN ÍCH 2.5D COZY CEL-SHADED + QUẦNG SÁNG VÀNG ĐÊM
   // ==========================================================================
   let hoveredFacilityId = null;
 
-  function drawMiniBarrier(ctx, gx1, gy1, gx2, gy2) {
+  // Thanh chắn gỗ nhỏ gọn đồng bộ phong cách building.js cho tiện ích đang chờ mở khóa
+  function drawWoodenMiniFence(ctx, gx1, gy1, gx2, gy2) {
     const P = TOWN_MAP_CONFIG.palette;
     const a = isoToWorld(gx1, gy1);
     const b = isoToWorld(gx2, gy2);
-    setOutline(ctx, 1.8);
+
+    drawSoftShadowEllipse(ctx, (a.x + b.x) * 0.5 + 2, (a.y + b.y) * 0.5 + 2, 20, 5.5);
+
+    ctx.strokeStyle = P.woodPost;
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(a.x, a.y); ctx.lineTo(a.x, a.y - 15);
-    ctx.moveTo(b.x, b.y); ctx.lineTo(b.x, b.y - 15);
+    ctx.moveTo(a.x, a.y); ctx.lineTo(a.x, a.y - 14.5);
+    ctx.moveTo(b.x, b.y); ctx.lineTo(b.x, b.y - 14.5);
     ctx.stroke();
 
-    const stripes = 5;
-    for (let i = 0; i < stripes; i++) {
-      const t0 = i / stripes;
-      const t1 = (i + 1) / stripes;
-      const x0 = a.x + (b.x - a.x) * t0;
-      const y0 = a.y + (b.y - a.y) * t0;
-      const x1 = a.x + (b.x - a.x) * t1;
-      const y1 = a.y + (b.y - a.y) * t1;
+    for (const [topOff, botOff, fill] of [[13, 9.2, P.woodTop], [7.5, 4.0, P.woodShade]]) {
       fillPoly(
         ctx,
         [
-          { x: x0, y: y0 - 14 },
-          { x: x1, y: y1 - 14 },
-          { x: x1, y: y1 - 7 },
-          { x: x0, y: y0 - 7 },
+          { x: a.x, y: a.y - topOff },
+          { x: b.x, y: b.y - topOff },
+          { x: b.x, y: b.y - botOff },
+          { x: a.x, y: a.y - botOff },
         ],
-        i % 2 === 0 ? P.barrierYellow : P.barrierDark,
-        0
+        fill,
+        1.15
       );
     }
-    fillPoly(
-      ctx,
-      [
-        { x: a.x, y: a.y - 14 },
-        { x: b.x, y: b.y - 14 },
-        { x: b.x, y: b.y - 7 },
-        { x: a.x, y: a.y - 7 },
-      ],
-      null,
-      1.3
-    );
   }
 
-  function drawFacilityBadge(ctx, cx, cy, text, unlocked, isHovered) {
-    ctx.save();
+  function drawFacilityBadge(ctx, cx, cy, text, unlocked, isHovered, isLitNight) {
+    safeSave(ctx);
     ctx.font = '800 11px "Nunito", sans-serif';
-    const w = Math.max(76, ctx.measureText(text).width + 18);
+    const w = Math.max(78, ctx.measureText(text).width + 18);
     const h = 22;
-    ctx.fillStyle = isHovered ? '#FFF3CB' : unlocked ? '#FFFDF9' : '#F3ECE2';
-    setOutline(ctx, isHovered ? 2.0 : 1.5);
-    ctx.beginPath();
-    ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 11);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = TOWN_MAP_CONFIG.palette.outline;
+
+    if (unlocked) {
+      ctx.fillStyle = isHovered ? '#FFF3CB' : isLitNight ? '#FFF8DE' : '#FFFDF9';
+      setOutline(ctx, isHovered ? 1.85 : 1.4);
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 11);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = TOWN_MAP_CONFIG.palette.outline;
+    } else {
+      // Nhãn tối dịu có viền nâu ấm giống nhãn "⭐ Lv.X Mở" trong building.js
+      ctx.fillStyle = isHovered ? '#FFF5D4' : 'rgba(54, 62, 78, 0.88)';
+      setOutline(ctx, 1.5);
+      ctx.beginPath();
+      ctx.roundRect(cx - w / 2, cy - h / 2, w, h, 11);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = isHovered ? TOWN_MAP_CONFIG.palette.outline : '#FFFDF9';
+    }
+
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, cx, cy + 0.5);
-    ctx.restore();
+    safeRestore(ctx);
   }
 
-  function drawFacilityBuilding(ctx, fac) {
+  function drawFacilityBuilding(ctx, fac, lightPhase) {
+    const P = TOWN_MAP_CONFIG.palette;
     const unlocked = isFacilityUnlocked(fac);
     const lv = getFacilityLevel(fac.id);
     const isHovered = hoveredFacilityId === fac.id;
+    const isLit = unlocked && (lightPhase.nightAlpha > 0.12 || lightPhase.duskAlpha > 0.45);
     const { gx, gy, w, d } = fac;
 
-    ctx.save();
+    safeSave(ctx);
 
-    // 1. Nền lát gạch & lối đi nối ra vỉa hè ngã tư
-    drawIsoQuad(ctx, gx - 0.12, gy - 0.12, w + 0.24, d + 0.24, unlocked ? '#EFE5D6' : '#DDD2C2', 1.4);
+    // 1. Nền sân kem cát ấm có viền bo mềm & lối đi nối ra vỉa hè ngã tư
+    drawIsoQuad(ctx, gx - 0.16, gy - 0.16, w + 0.32, d + 0.32, unlocked ? P.plazaBorder : '#CDD4B7', 0);
+    drawIsoQuad(ctx, gx - 0.08, gy - 0.08, w + 0.16, d + 0.16, unlocked ? P.plazaFill : P.plazaLocked, 0);
+
     if (fac.walkwaySide === 'east') {
-      drawIsoQuad(ctx, gx + w + 0.1, gy + d * 0.3, 0.52, d * 0.42, '#EFE5D6', 1.0);
+      drawIsoQuad(ctx, gx + w + 0.08, gy + d * 0.28, 0.56, d * 0.44, P.plazaBorder, 0);
+      drawIsoQuad(ctx, gx + w + 0.08, gy + d * 0.34, 0.56, d * 0.32, P.plazaFill, 0);
     } else {
-      drawIsoQuad(ctx, gx - 0.62, gy + d * 0.3, 0.52, d * 0.42, '#EFE5D6', 1.0);
+      drawIsoQuad(ctx, gx - 0.64, gy + d * 0.28, 0.56, d * 0.44, P.plazaBorder, 0);
+      drawIsoQuad(ctx, gx - 0.64, gy + d * 0.34, 0.56, d * 0.32, P.plazaFill, 0);
     }
 
-    // Hiệu ứng ánh đèn ấm tỏa nhẹ khi đã mở khóa
-    const center = isoToWorld(gx + w * 0.5, gy + d * 0.5);
-    if (unlocked) {
-      const glowRadius = 56 + lv * 14;
-      const g = ctx.createRadialGradient(center.x, center.y - 10, 6, center.x, center.y - 10, glowRadius);
-      g.addColorStop(0, lv >= 3 ? 'rgba(255, 240, 178, 0.44)' : 'rgba(255, 244, 198, 0.28)');
-      g.addColorStop(1, 'rgba(255, 244, 198, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(center.x, center.y - 10, glowRadius, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.globalAlpha = 0.78;
+    // Bóng đổ mềm bán trong suốt dưới toàn bộ thân công trình
+    drawIsoQuad(ctx, gx + 0.14, gy + 0.16, w + 0.12, d + 0.12, P.shadow, 0);
+
+    if (!unlocked) {
+      ctx.globalAlpha = 0.80;
     }
 
-    // 2. Kiến trúc đặc trưng của từng công trình
+    // 2. Vẽ kiến trúc Cozy Cel-Shaded (3 sắc độ sáng–tối rõ khối, viền #523B31)
     const h = 44 + (unlocked ? (lv - 1) * 4 : 0);
 
     if (fac.id === 'reception') {
-      // --- QUẦY LỄ TÂN & TRẠM GIAO HÀNG ---
+      // --- (1) QUẦY LỄ TÂN & TRẠM GIAO HÀNG ---
       drawIsoBox(ctx, gx, gy, w, d, h, {
-        top: '#A5CEB6',
-        left: '#FBF4E9',
-        right: '#EDE0CE',
-      }, 1.7);
+        top: '#95C5A7',
+        left: '#FCF6EC', // mặt sáng
+        right: '#E5D7C4', // mặt bóng tối hơn ~15%
+      }, 1.5);
 
-      drawIsoBox(ctx, gx - 0.08, gy - 0.08, w + 0.16, d + 0.16, 8, {
-        top: '#9BC8AE',
-        left: '#85B59A',
-        right: '#73A489',
-      }, 1.5, h);
+      // Mái bo viền xanh xô thơm 3 sắc độ
+      drawIsoBox(ctx, gx - 0.09, gy - 0.09, w + 0.18, d + 0.18, 8.5, {
+        top: '#90C3A4',
+        left: '#77AA8C',
+        right: '#619376',
+      }, 1.45, h);
 
-      const winCol = unlocked ? '#FFF2BE' : '#CBD6DC';
-      drawIsoFace(ctx, gx + 0.25, gy + d + 0.01, gx + 1.35, gy + d + 0.01, 22, winCol, 1.4, 8);
-      drawIsoFace(ctx, gx + 1.55, gy + d + 0.01, gx + 2.2, gy + d + 0.01, 26, '#DFB990', 1.4, 2);
+      // Cửa kính quầy đón khách (chuyển vàng ấm rực rỡ khi trời tối)
+      const winCol = !unlocked ? '#C8D3D8' : isLit ? '#FFE48C' : '#E7F4F6';
+      drawIsoFace(ctx, gx + 0.24, gy + d + 0.01, gx + 1.38, gy + d + 0.01, 22, winCol, 1.35, 8);
+      // Thanh quầy gỗ bên trong cửa sổ
+      drawIsoFace(ctx, gx + 0.26, gy + d + 0.015, gx + 1.36, gy + d + 0.015, 5, '#D4B089', 0, 8);
+      // Cửa gỗ giao nhận bưu kiện
+      drawIsoFace(ctx, gx + 1.54, gy + d + 0.01, gx + 2.22, gy + d + 0.01, 26, '#DFB990', 1.35, 2);
+      // Ô cửa kính nhỏ bên hông phải (mặt bóng)
+      drawIsoFace(ctx, gx + w + 0.01, gy + 0.45, gx + w + 0.01, gy + 1.25, 16, winCol, 1.25, 14);
 
-      // Kiện hàng bưu kiện xếp bên hông
-      drawIsoBox(ctx, gx + w - 0.65, gy + d - 0.55, 0.45, 0.42, 11, {
-        top: '#ECC58D', left: '#DFB377', right: '#C99B60',
+      // Kiện hàng bưu kiện cel-shaded xếp bên hông
+      drawIsoBox(ctx, gx + w - 0.65, gy + d - 0.55, 0.46, 0.42, 11, {
+        top: '#ECC58D', left: '#DBA96E', right: '#C29158',
       }, 1.2, 0);
       if (unlocked && lv >= 2) {
-        drawIsoBox(ctx, gx + w - 0.56, gy + d - 0.48, 0.32, 0.3, 9, {
-          top: '#F6DF9B', left: '#E6CB7C', right: '#D2B565',
+        drawIsoBox(ctx, gx + w - 0.55, gy + d - 0.48, 0.32, 0.3, 9, {
+          top: '#F6DF9B', left: '#E3C77A', right: '#C9AE63',
         }, 1.1, 11);
       }
 
-      // Chuông lễ tân trên mái
+      // Bảng hiệu & chuông lễ tân tròn nổi trên mái
       const roofPt = isoToWorld(gx + w * 0.5, gy + d * 0.5);
-      ctx.fillStyle = '#F6DF9B';
+      const sy = roofPt.y - h - 18;
+      ctx.fillStyle = isLit ? '#FFF4C7' : '#FFFDF9';
       setOutline(ctx, 1.4);
       ctx.beginPath();
-      ctx.arc(roofPt.x, roofPt.y - h - 10, 8, Math.PI, 0);
-      ctx.closePath();
+      ctx.roundRect(roofPt.x - 16, sy - 9, 32, 18, 8);
       ctx.fill();
       ctx.stroke();
+
+      // Chuông vàng 2 sắc độ trên bảng hiệu
+      ctx.fillStyle = '#E6B954';
+      ctx.beginPath();
+      ctx.arc(roofPt.x, sy + 4, 7.2, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#F8DC84';
+      ctx.beginPath();
+      ctx.arc(roofPt.x - 1.4, sy + 3.2, 4.6, Math.PI, 0);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(roofPt.x, sy + 4, 7.2, Math.PI, 0);
+      ctx.closePath();
+      ctx.stroke();
     } else if (fac.id === 'laundry') {
-      // --- TIỆM GIẶT SẤY TỰ ĐỘNG (BIỂU TƯỢNG MÁY GIẶT XOAY) ---
+      // --- (2) TIỆM GIẶT SẤY TỰ ĐỘNG (MÁY GIẶT XOAY + BẢNG HIỆU TRÒN) ---
       drawIsoBox(ctx, gx, gy, w, d, h, {
-        top: '#B4D4E6',
-        left: '#F2F8FA',
-        right: '#DFEDF2',
-      }, 1.7);
+        top: '#A4CBE0',
+        left: '#F3F8FA',
+        right: '#D8E6EC',
+      }, 1.5);
 
-      drawIsoBox(ctx, gx - 0.08, gy - 0.08, w + 0.16, d + 0.16, 7, {
+      drawIsoBox(ctx, gx - 0.09, gy - 0.09, w + 0.18, d + 0.18, 7.5, {
         top: '#9BC4DC',
-        left: '#85B1CB',
-        right: '#729EB9',
-      }, 1.5, h);
+        left: '#80ADC7',
+        right: '#6997B2',
+      }, 1.45, h);
 
-      const glassCol = unlocked ? '#E8F7FC' : '#C8D3D9';
-      drawIsoFace(ctx, gx + 0.22, gy + d + 0.01, gx + w - 0.22, gy + d + 0.01, 25, glassCol, 1.4, 5);
+      // Cửa kính rộng nhìn vào các máy giặt (ấm dịu khi trời tối)
+      const glassCol = !unlocked ? '#C6D1D6' : isLit ? '#FCECC0' : '#E6F5FA';
+      drawIsoFace(ctx, gx + 0.22, gy + d + 0.01, gx + w - 0.22, gy + d + 0.01, 25, glassCol, 1.35, 5);
+      drawIsoFace(ctx, gx + w + 0.01, gy + 0.35, gx + w + 0.01, gy + d - 0.35, 19, glassCol, 1.25, 10);
 
       const wmCount = unlocked && lv >= 2 ? 2 : 1;
       for (let i = 0; i < wmCount; i++) {
@@ -720,63 +861,74 @@
         const cx = wPt.x;
         const cy = wPt.y - 15;
         ctx.fillStyle = '#FFFDF9';
-        setOutline(ctx, 1.3);
+        setOutline(ctx, 1.25);
         ctx.beginPath();
         ctx.roundRect(cx - 8, cy - 9, 16, 18, 3);
         ctx.fill();
         ctx.stroke();
 
-        ctx.save();
+        safeSave(ctx);
         ctx.beginPath();
         ctx.arc(cx, cy + 1.5, 5.2, 0, Math.PI * 2);
-        ctx.fillStyle = unlocked ? '#BCE2F2' : '#B9C4CA';
+        ctx.fillStyle = unlocked ? '#B9DFEF' : '#B9C4CA';
         ctx.fill();
         if (unlocked) {
           ctx.clip();
           ctx.translate(cx, cy + 1.5);
           ctx.rotate(animTime * (2.8 + lv * 0.6) + i);
-          ctx.fillStyle = '#F3C6C6';
-          ctx.beginPath(); ctx.arc(2.5, 1, 3, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#9DC095';
-          ctx.beginPath(); ctx.arc(-2, -1.8, 2.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#F2A8B8';
+          ctx.beginPath(); ctx.arc(2.4, 1, 2.9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#8CC287';
+          ctx.beginPath(); ctx.arc(-2, -1.8, 2.5, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.restore();
+        safeRestore(ctx);
         setOutline(ctx, 1.2);
         ctx.beginPath();
         ctx.arc(cx, cy + 1.5, 5.2, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // Biểu tượng máy giặt nổi trên mái
+      // Biểu tượng máy giặt nổi 2 sắc độ trên mái
       const signPt = isoToWorld(gx + w * 0.5, gy + d * 0.5);
-      ctx.fillStyle = '#FFFDF9';
-      setOutline(ctx, 1.5);
+      ctx.fillStyle = isLit ? '#FFF4C7' : '#FFFDF9';
+      setOutline(ctx, 1.45);
       ctx.beginPath();
-      ctx.arc(signPt.x, signPt.y - h - 17, 10, 0, Math.PI * 2);
+      ctx.arc(signPt.x, signPt.y - h - 18, 10.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = unlocked ? '#A5C7DC' : '#B9C4CA';
+      ctx.fillStyle = unlocked ? '#8BBAD4' : '#B9C4CA';
       ctx.beginPath();
-      ctx.arc(signPt.x, signPt.y - h - 17, 5.5, 0, Math.PI * 2);
+      ctx.arc(signPt.x, signPt.y - h - 18, 5.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 253, 249, 0.55)';
+      ctx.beginPath();
+      ctx.arc(signPt.x - 1.8, signPt.y - h - 19.8, 2.0, 0, Math.PI * 2);
       ctx.fill();
     } else if (fac.id === 'cafe') {
-      // --- KHU ĂN UỐNG & CÀ PHÊ (MÁI HIÊN PASTEL & BÀN NGOÀI TRỜI) ---
+      // --- (3) QUÁN CÀ PHÊ & ĂN UỐNG (MÁI HIÊN SỌC PASTEL + BÀN NGOÀI TRỜI) ---
       const shopW = 1.85;
       drawIsoBox(ctx, gx + 0.85, gy, shopW, d, h, {
-        top: '#F0B6A2',
-        left: '#FCF3EA',
-        right: '#EDE0D2',
-      }, 1.7);
+        top: '#E89D8B',
+        left: '#FCF4EA',
+        right: '#E5D5C4',
+      }, 1.5);
 
-      // Mái hiên sọc hồng đào - kem nhô ra phía trước
+      // Viền mái đất nung pastel 3 sắc độ
+      drawIsoBox(ctx, gx + 0.78, gy - 0.07, shopW + 0.14, d + 0.14, 6.5, {
+        top: '#E89D8B',
+        left: '#D48573',
+        right: '#BE705F',
+      }, 1.4, h);
+
+      // Mái hiên sọc hồng san hô - trắng kem nhô ra phía trước
       const stripes = 6;
       for (let i = 0; i < stripes; i++) {
         const sx1 = gx + 0.85 + (shopW * i) / stripes;
         const sx2 = gx + 0.85 + (shopW * (i + 1)) / stripes;
         const aTop = isoToWorld(sx1, gy + d);
         const bTop = isoToWorld(sx2, gy + d);
-        const aBot = isoToWorld(sx1, gy + d + 0.42);
-        const bBot = isoToWorld(sx2, gy + d + 0.42);
+        const aBot = isoToWorld(sx1, gy + d + 0.44);
+        const bBot = isoToWorld(sx2, gy + d + 0.44);
         fillPoly(
           ctx,
           [
@@ -785,28 +937,46 @@
             { x: bBot.x, y: bBot.y - h + 17 },
             { x: aBot.x, y: aBot.y - h + 17 },
           ],
-          i % 2 === 0 ? '#F3B7B7' : '#FFFDF9',
+          i % 2 === 0 ? '#EA8F8F' : '#FFFDF9',
           1.1
         );
       }
 
-      drawIsoFace(ctx, gx + 1.05, gy + d + 0.01, gx + 2.45, gy + d + 0.01, 20, unlocked ? '#FFF0C0' : '#CFD6DA', 1.4, 4);
+      // Đèn dây vàng nhỏ treo dưới mép mái hiên sáng lên vào buổi tối
+      if (isLit) {
+        const lA = isoToWorld(gx + 0.9, gy + d + 0.42);
+        const lB = isoToWorld(gx + 2.65, gy + d + 0.42);
+        for (let i = 0; i < 5; i++) {
+          const t = i / 4;
+          const bx = lA.x + (lB.x - lA.x) * t;
+          const by = lA.y + (lB.y - lA.y) * t - h + 18.5;
+          ctx.fillStyle = '#FFE488';
+          ctx.beginPath();
+          ctx.arc(bx, by, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
-      // Bàn tròn cà phê ngoài trời + ghế pastel + ô che nắng
+      const winCol = !unlocked ? '#CFD6DA' : isLit ? '#FFE285' : '#FDF1CE';
+      drawIsoFace(ctx, gx + 1.04, gy + d + 0.01, gx + 2.48, gy + d + 0.01, 20, winCol, 1.35, 4);
+      drawIsoFace(ctx, gx + 0.85 + shopW + 0.01, gy + 0.4, gx + 0.85 + shopW + 0.01, gy + d - 0.4, 16, winCol, 1.25, 10);
+
+      // Bàn cà phê ngoài trời + bóng đổ mềm + 2 ghế + ô che cel-shaded
       const tablePt = isoToWorld(gx + 0.42, gy + d * 0.56);
-      setOutline(ctx, 1.5);
+      drawSoftShadowEllipse(ctx, tablePt.x + 2, tablePt.y + 2, 16, 7.5);
+      setOutline(ctx, 1.45);
       ctx.beginPath();
       ctx.moveTo(tablePt.x, tablePt.y);
       ctx.lineTo(tablePt.x, tablePt.y - 12);
       ctx.stroke();
       ctx.fillStyle = '#FFFDF9';
       ctx.beginPath();
-      ctx.ellipse(tablePt.x, tablePt.y - 13, 12, 6.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(tablePt.x, tablePt.y - 13, 12, 6.4, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       for (const [ox, oy] of [[-13, 3], [13, -1]]) {
-        ctx.fillStyle = '#F3C6C6';
+        ctx.fillStyle = '#F2B4BC';
         ctx.beginPath();
         ctx.ellipse(tablePt.x + ox, tablePt.y - 6 + oy, 5, 3, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -814,73 +984,87 @@
       }
 
       if (unlocked) {
-        setOutline(ctx, 1.5);
+        setOutline(ctx, 1.45);
         ctx.beginPath();
         ctx.moveTo(tablePt.x, tablePt.y - 13);
         ctx.lineTo(tablePt.x, tablePt.y - 35);
         ctx.stroke();
-        ctx.fillStyle = lv >= 2 ? '#9DC095' : '#F6DF9B';
+        // Ô che 2 sắc độ sáng tối
+        ctx.fillStyle = lv >= 2 ? '#5E9E59' : '#DFC16E';
         ctx.beginPath();
         ctx.arc(tablePt.x, tablePt.y - 31, 16, Math.PI, 0);
         ctx.closePath();
         ctx.fill();
+        ctx.fillStyle = lv >= 2 ? '#79BC6E' : '#F6DF9B';
+        ctx.beginPath();
+        ctx.arc(tablePt.x, tablePt.y - 31, 16, Math.PI, Math.PI * 1.56);
+        ctx.lineTo(tablePt.x, tablePt.y - 31);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(tablePt.x, tablePt.y - 31, 16, Math.PI, 0);
+        ctx.closePath();
         ctx.stroke();
 
-        // Làn khói cà phê ấm bay nhẹ trên mái
+        // Làn khói cà phê ấm bay nhẹ
         const cupPt = isoToWorld(gx + 1.75, gy + d * 0.5);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(182, 156, 140, 0.72)';
-        ctx.lineWidth = 1.6;
+        safeSave(ctx);
+        ctx.strokeStyle = 'rgba(182, 156, 140, 0.70)';
+        ctx.lineWidth = 1.5;
         for (let i = 0; i < 2; i++) {
           const sx = cupPt.x - 4 + i * 8;
           const rise = (animTime * 12 + i * 6) % 14;
           const wave = Math.sin(animTime * 2.6 + i) * 3;
           ctx.beginPath();
-          ctx.moveTo(sx, cupPt.y - h - 6 - rise * 0.4);
-          ctx.quadraticCurveTo(sx + wave, cupPt.y - h - 14 - rise * 0.4, sx - wave * 0.5, cupPt.y - h - 22 - rise * 0.4);
+          ctx.moveTo(sx, cupPt.y - h - 8 - rise * 0.4);
+          ctx.quadraticCurveTo(sx + wave, cupPt.y - h - 16 - rise * 0.4, sx - wave * 0.5, cupPt.y - h - 24 - rise * 0.4);
           ctx.stroke();
         }
-        ctx.restore();
+        safeRestore(ctx);
       }
     } else if (fac.id === 'gym') {
-      // --- PHÒNG TẬP GYM & YOGA (CỬA KÍNH LỚN & BIỂN HIỆU QUẢ TẠ) ---
+      // --- (4) PHÒNG TẬP GYM & YOGA (CỬA KÍNH LỚN & BIỂN HIỆU QUẢ TẠ) ---
       drawIsoBox(ctx, gx, gy, w, d, h + 4, {
-        top: '#A4C5B4',
-        left: '#F3F7F4',
-        right: '#DFEAE3',
-      }, 1.7);
+        top: '#96C0A8',
+        left: '#F3F7F3',
+        right: '#D9E4DC',
+      }, 1.5);
 
-      drawIsoBox(ctx, gx - 0.08, gy - 0.08, w + 0.16, d + 0.16, 6, {
-        top: '#8BB89F',
-        left: '#77A48B',
-        right: '#659279',
-      }, 1.5, h + 4);
+      drawIsoBox(ctx, gx - 0.09, gy - 0.09, w + 0.18, d + 0.18, 6.5, {
+        top: '#82B497',
+        left: '#699B7E',
+        right: '#56856A',
+      }, 1.45, h + 4);
 
-      const glassC = unlocked ? '#E3F6F1' : '#C6D1D4';
-      drawIsoFace(ctx, gx + 0.2, gy + d + 0.01, gx + w - 0.2, gy + d + 0.01, 29, glassC, 1.5, 4);
+      const glassC = !unlocked ? '#C6D1D4' : isLit ? '#FBE9B2' : '#E2F5F0';
+      drawIsoFace(ctx, gx + 0.2, gy + d + 0.01, gx + w - 0.2, gy + d + 0.01, 29, glassC, 1.4, 4);
+      drawIsoFace(ctx, gx + w + 0.01, gy + 0.3, gx + w + 0.01, gy + d - 0.3, 24, glassC, 1.3, 6);
+
       const gMid = isoToWorld(gx + w * 0.5, gy + d + 0.02);
-      setOutline(ctx, 1.3);
+      setOutline(ctx, 1.25);
       ctx.beginPath();
       ctx.moveTo(gMid.x, gMid.y - 33);
       ctx.lineTo(gMid.x, gMid.y - 4);
       ctx.stroke();
 
       if (unlocked) {
-        drawIsoFace(ctx, gx + 0.4, gy + d + 0.02, gx + 1.15, gy + d + 0.02, 5, 'rgba(243, 198, 198, 0.85)', 0, 5);
-        drawIsoFace(ctx, gx + 0.25, gy + d + 0.02, gx + w - 0.25, gy + d + 0.02, 7, 'rgba(255, 245, 198, 0.55)', 0, 26);
+        // Thảm Yoga hồng phấn nhìn xuyên qua kính
+        drawIsoFace(ctx, gx + 0.4, gy + d + 0.02, gx + 1.15, gy + d + 0.02, 5, 'rgba(242, 168, 184, 0.85)', 0, 5);
+        // Dải đèn trần ấm hắt sau kính
+        drawIsoFace(ctx, gx + 0.25, gy + d + 0.02, gx + w - 0.25, gy + d + 0.02, 7, 'rgba(255, 242, 188, 0.6)', 0, 26);
       }
 
-      // Biển hiệu quả tạ dựng trên mái
+      // Biển hiệu quả tạ cel-shaded trên mái
       const signPt = isoToWorld(gx + w * 0.5, gy + d * 0.5);
       const sy = signPt.y - h - 22;
-      ctx.fillStyle = '#FFFDF9';
-      setOutline(ctx, 1.5);
+      ctx.fillStyle = isLit ? '#FFF4C7' : '#FFFDF9';
+      setOutline(ctx, 1.45);
       ctx.beginPath();
       ctx.roundRect(signPt.x - 19, sy - 9, 38, 18, 8);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = unlocked ? '#6B997C' : '#9AA4A8';
+      ctx.fillStyle = unlocked ? '#5E9272' : '#9AA4A8';
       ctx.fillRect(signPt.x - 9, sy - 1.5, 18, 3);
       ctx.beginPath();
       ctx.roundRect(signPt.x - 13, sy - 5.5, 4.5, 11, 1.5);
@@ -891,19 +1075,77 @@
 
     ctx.globalAlpha = 1;
 
-    // 3. Nếu chưa mở khóa: rào chắn sọc vàng-đen phía trước
+    // 3. Nếu chưa mở khóa: đặt 2 thanh chắn gỗ nhỏ gọn phía trước (không sọc vàng-đen gắt)
     if (!unlocked) {
-      drawMiniBarrier(ctx, gx + 0.15, gy + d + 0.16, gx + w - 0.15, gy + d + 0.16);
+      drawWoodenMiniFence(ctx, gx + 0.14, gy + d + 0.14, gx + w * 0.46, gy + d + 0.14);
+      drawWoodenMiniFence(ctx, gx + w * 0.54, gy + d + 0.14, gx + w - 0.14, gy + d + 0.14);
     }
 
-    // 4. Biển tên gọn phía trên mái
+    // 4. Biển tên gọn gàng phía trên mái
     const topCenter = isoToWorld(gx + w * 0.5, gy + d * 0.5);
     const badgeLabel = unlocked
       ? `${fac.icon} ${fac.shortName} · Lv.${lv}`
-      : `🔒 ${fac.shortName} (Lv.${fac.unlockLevel})`;
-    drawFacilityBadge(ctx, topCenter.x, topCenter.y - h - 38, badgeLabel, unlocked, isHovered);
+      : `⭐ Lv.${fac.unlockLevel} · ${fac.shortName}`;
+    drawFacilityBadge(ctx, topCenter.x, topCenter.y - h - 38, badgeLabel, unlocked, isHovered, isLit);
 
-    ctx.restore();
+    safeRestore(ctx);
+  }
+
+  /**
+   * Quầng sáng vàng ấm (radialGradient) phát ra từ cửa sổ & bảng hiệu của 4 khu tiện ích khi trời chuyển Chiều / Tối
+   */
+  function drawFacilityNightGlows(ctx, lightPhase) {
+    const glowStrength = Math.max(lightPhase.nightAlpha, lightPhase.duskAlpha * 0.38);
+    if (glowStrength <= 0.02) return;
+
+    safeSave(ctx);
+    ctx.globalCompositeOperation = 'screen';
+
+    for (const fac of TOWN_MAP_CONFIG.facilities) {
+      if (!isFacilityUnlocked(fac)) continue;
+      const lv = getFacilityLevel(fac.id);
+      const h = 44 + (lv - 1) * 4;
+
+      // 1. Quầng sáng vàng ấm tỏa ra từ mặt kính / cửa sổ trước công trình
+      const winX = fac.id === 'cafe' ? fac.gx + 1.75 : fac.gx + fac.w * 0.5;
+      const winPt = isoToWorld(winX, fac.gy + fac.d);
+      const winR = (68 + lv * 12);
+      const winGrad = ctx.createRadialGradient(winPt.x, winPt.y - 16, 6, winPt.x, winPt.y - 16, winR);
+      winGrad.addColorStop(0, `rgba(255, 228, 146, ${(0.58 * glowStrength).toFixed(3)})`);
+      winGrad.addColorStop(0.45, `rgba(255, 208, 118, ${(0.24 * glowStrength).toFixed(3)})`);
+      winGrad.addColorStop(1, 'rgba(255, 208, 118, 0)');
+      ctx.fillStyle = winGrad;
+      ctx.beginPath();
+      ctx.arc(winPt.x, winPt.y - 16, winR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Quầng sáng ấm hắt từ bảng hiệu trên mái
+      const signPt = isoToWorld(fac.gx + fac.w * 0.5, fac.gy + fac.d * 0.5);
+      const signY = signPt.y - h - 20;
+      const signR = 46 + lv * 8;
+      const signGrad = ctx.createRadialGradient(signPt.x, signY, 4, signPt.x, signY, signR);
+      signGrad.addColorStop(0, `rgba(255, 236, 162, ${(0.62 * glowStrength).toFixed(3)})`);
+      signGrad.addColorStop(0.5, `rgba(255, 214, 128, ${(0.22 * glowStrength).toFixed(3)})`);
+      signGrad.addColorStop(1, 'rgba(255, 214, 128, 0)');
+      ctx.fillStyle = signGrad;
+      ctx.beginPath();
+      ctx.arc(signPt.x, signY, signR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Riêng Quán Cà Phê: thêm quầng sáng ấm từ sân bàn ngoài trời
+      if (fac.id === 'cafe') {
+        const patioPt = isoToWorld(fac.gx + 0.42, fac.gy + fac.d * 0.56);
+        const pGrad = ctx.createRadialGradient(patioPt.x, patioPt.y - 20, 4, patioPt.x, patioPt.y - 20, 44);
+        pGrad.addColorStop(0, `rgba(255, 224, 142, ${(0.44 * glowStrength).toFixed(3)})`);
+        pGrad.addColorStop(1, 'rgba(255, 224, 142, 0)');
+        ctx.fillStyle = pGrad;
+        ctx.beginPath();
+        ctx.arc(patioPt.x, patioPt.y - 20, 44, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    safeRestore(ctx);
   }
 
   // ==========================================================================
@@ -947,7 +1189,7 @@
   function drawEffects(ctx) {
     for (const s of sparkles) {
       const alpha = Math.max(0, Math.min(1, s.life / s.maxLife));
-      ctx.save();
+      safeSave(ctx);
       ctx.globalAlpha = alpha;
       ctx.translate(s.x, s.y);
       ctx.rotate(s.rot);
@@ -961,12 +1203,12 @@
       }
       ctx.closePath();
       ctx.fill();
-      ctx.restore();
+      safeRestore(ctx);
     }
 
     for (const ft of floatTexts) {
       const alpha = Math.max(0, Math.min(1, ft.life / ft.maxLife));
-      ctx.save();
+      safeSave(ctx);
       ctx.globalAlpha = alpha;
       ctx.font = '800 12.5px "Nunito", sans-serif';
       const w = ctx.measureText(ft.text).width + 20;
@@ -980,152 +1222,66 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(ft.text, ft.x, ft.y + 0.5);
-      ctx.restore();
+      safeRestore(ctx);
     }
   }
 
   // ==========================================================================
-  // 8. HOOK RENDER 60FPS VÀO CANVAS CỦA BUILDING.JS (CHỐNG RE-ENTRANCY TUYỆT ĐỐI)
+  // 8. ĐĂNG KÝ LỚP VẼ TRỰC TIẾP QUA window.TownEngine (KHÔNG GHI ĐÈ CTX / ZOOM / PHÍM)
   // ==========================================================================
-  let lastWorldTransform = null;
-  let inBuildingRender = false;
-  let renderingOverlay = false;
-  let saveDepth = 0;
-  let backPassDrawn = false;
   let lastKnownTownLevel = 1;
-
-  function collectTownDrawables() {
-    const items = [];
-    for (const spot of TOWN_MAP_CONFIG.sidewalkTreeSpots) {
-      items.push({
-        sortKey: spot.gx + spot.gy,
-        draw: (ctx) => drawDecorTree(ctx, spot),
-      });
-    }
-    for (const fac of TOWN_MAP_CONFIG.facilities) {
-      items.push({
-        sortKey: fac.gx + fac.w * 0.5 + fac.gy + fac.d * 0.5,
-        draw: (ctx) => drawFacilityBuilding(ctx, fac),
-      });
-    }
-    items.sort((a, b) => a.sortKey - b.sortKey);
-    return items;
-  }
+  let townEngineRegistered = false;
 
   function installCanvasHook() {
+    if (townEngineRegistered) return true;
     const canvas = document.getElementById('gameCanvas');
-    if (!canvas) return false;
+    const engine = global.TownEngine;
+    if (!canvas || !engine || typeof engine.registerDrawables !== 'function') return false;
+
     const ctx = canvas.getContext('2d');
-    if (!ctx || ctx._townMapHooked) return Boolean(ctx?._townMapHooked);
+    if (ctx) ctx._townMapHooked = true;
+    townEngineRegistered = true;
 
-    ctx._townMapHooked = true;
-
-    // Xóa mảng cây mặc định của building.js để town-map.js vẽ toàn bộ cây theo mẫu người chơi chọn
+    // Xóa mảng cây dự phòng của building.js để town-map.js quản lý trọn 25 cây vỉa hè (giữ nguyên scenicTrees của building.js)
     if (global.BUILDING_CONFIG && Array.isArray(global.BUILDING_CONFIG.trees)) {
       global.BUILDING_CONFIG.trees.length = 0;
     }
 
-    const origSetTransform = ctx.setTransform.bind(ctx);
-    const origSave = ctx.save.bind(ctx);
-    const origRestore = ctx.restore.bind(ctx);
-
-    let frameDrawables = [];
-    let landlordSplitKey = Infinity;
-
-    ctx.setTransform = function (...args) {
-      if (!renderingOverlay) {
-        inBuildingRender = true;
-        saveDepth = 0;
-        backPassDrawn = false;
-        frameDrawables = collectTownDrawables();
-        const ll = global.BuildingEngine?.getLandlord?.();
-        landlordSplitKey = ll ? (ll.gx + ll.gy + 0.12) : Infinity;
+    // 1. Góp 25 cây vỉa hè & 4 khu tiện ích trực tiếp vào bộ sắp xếp chiều sâu 2.5D của TownEngine
+    engine.registerDrawables((drawables, lightPhase) => {
+      const lp = lightPhase || engine.getLightingPhase?.() || getLightingPhase();
+      for (const spot of TOWN_MAP_CONFIG.sidewalkTreeSpots) {
+        drawables.push({
+          sortKey: spot.gx + spot.gy,
+          draw: (c) => drawDecorTree(c, spot),
+        });
       }
-      return origSetTransform(...args);
-    };
-
-    ctx.save = function () {
-      if (inBuildingRender && !renderingOverlay) saveDepth += 1;
-      return origSave();
-    };
-
-    ctx.restore = function () {
-      if (inBuildingRender && !renderingOverlay && saveDepth === 1) {
-        // Lưu ma trận camera hiện tại để hit-test click chuẩn xác ở mọi mức Zoom/Pan
-        try {
-          lastWorldTransform = ctx.getTransform();
-        } catch {
-          /* ignore */
-        }
-
-        // Bật cờ renderingOverlay trước khi vẽ để các lệnh save/restore nội bộ không làm lệch saveDepth
-        inBuildingRender = false;
-        saveDepth = 0;
-        renderingOverlay = true;
-        try {
-          for (const item of frameDrawables) {
-            if (!backPassDrawn || item.sortKey > landlordSplitKey) {
-              item.draw(ctx);
-            }
-          }
-          drawEffects(ctx);
-        } finally {
-          renderingOverlay = false;
-        }
-        return origRestore();
+      for (const fac of TOWN_MAP_CONFIG.facilities) {
+        drawables.push({
+          sortKey: fac.gx + fac.w * 0.5 + fac.gy + fac.d * 0.5,
+          draw: (c) => drawFacilityBuilding(c, fac, lp),
+        });
       }
-      if (inBuildingRender && !renderingOverlay && saveDepth > 0) saveDepth -= 1;
-      return origRestore();
-    };
+    });
 
-    // Hook nhẹ ChibiSprites.getSprite để vẽ lớp cây & tiện ích phía SAU Chủ nhà đúng độ sâu 2.5D
-    if (
-      global.ChibiSprites &&
-      typeof global.ChibiSprites.getSprite === 'function' &&
-      !global.ChibiSprites._townMapDepthHooked
-    ) {
-      const origGetSprite = global.ChibiSprites.getSprite.bind(global.ChibiSprites);
-      global.ChibiSprites._townMapDepthHooked = true;
-      global.ChibiSprites.getSprite = function (charId, frame) {
-        if (inBuildingRender && !renderingOverlay && saveDepth === 1 && !backPassDrawn && charId === 'landlord') {
-          backPassDrawn = true;
-          renderingOverlay = true;
-          try {
-            for (const item of frameDrawables) {
-              if (item.sortKey <= landlordSplitKey) {
-                item.draw(ctx);
-              }
-            }
-          } finally {
-            renderingOverlay = false;
-          }
-        }
-        return origGetSprite(charId, frame);
-      };
-    }
+    // 2. Vẽ quầng ánh sáng vàng ấm ban đêm & hạt lấp lánh ở lớp trên màn đêm của TownEngine
+    engine.registerPostAtmosphere((c, lightPhase) => {
+      const lp = lightPhase || engine.getLightingPhase?.() || getLightingPhase();
+      drawFacilityNightGlows(c, lp);
+      drawEffects(c);
+    });
 
     return true;
   }
 
   // ==========================================================================
-  // 9. HIT-TEST CLICK & HOVER TRÊN 4 CÔNG TRÌNH TIỆN ÍCH (KHÔNG KẸT DRAG CAMERA)
+  // 9. HIT-TEST CLICK & HOVER TRÊN 4 TIỆN ÍCH (DÙNG CHUNG TownEngine.screenToWorld)
   // ==========================================================================
   function hitTestFacility(clientX, clientY) {
-    const canvas = document.getElementById('gameCanvas');
-    if (!canvas || !lastWorldTransform) return null;
+    if (!global.TownEngine || typeof global.TownEngine.screenToWorld !== 'function') return null;
+    const worldPt = global.TownEngine.screenToWorld(clientX, clientY);
+    if (!worldPt) return null;
 
-    const rect = canvas.getBoundingClientRect();
-    const px = (clientX - rect.left) * (canvas.width / rect.width);
-    const py = (clientY - rect.top) * (canvas.height / rect.height);
-
-    let worldPt;
-    try {
-      worldPt = lastWorldTransform.inverse().transformPoint(new DOMPoint(px, py));
-    } catch {
-      return null;
-    }
-
-    // Kiểm tra cả nền đất lẫn phần thân/mái nổi 2.5D
     const testPoints = [
       worldToIso(worldPt.x, worldPt.y),
       worldToIso(worldPt.x, worldPt.y + 34),
@@ -1170,7 +1326,6 @@
       if (fac) canvas.style.cursor = 'pointer';
     });
 
-    // Chạy ở bubble phase (sau building.js) để camera.isDragging luôn được reset sạch sẽ
     canvas.addEventListener('pointerup', (e) => {
       if (e.button !== 0) return;
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) return;
@@ -1179,7 +1334,6 @@
       const fac = hitTestFacility(e.clientX, e.clientY);
       if (!fac) return;
 
-      // Điều Chủ nhà dạo tới ngay vỉa hè cạnh công trình tiện ích đó
       const approachGx = fac.walkwaySide === 'east' ? fac.gx + fac.w + 0.72 : fac.gx - 0.72;
       const approachGy = fac.gy + fac.d * 0.55;
       global.BuildingEngine?.sendLandlordToIso?.(approachGx, approachGy);
@@ -1210,7 +1364,6 @@
         transform: translateY(12px);
       }
 
-      /* Nút nhỏ "Trang trí phố" + chip tổng % giá thuê đặt gọn góc phải trên (không đè lên các module khác) */
       .tm-top-strip {
         top: 58px;
         right: 18px;
@@ -1226,11 +1379,11 @@
         gap: 7px;
         padding: 6px 13px;
         border-radius: 999px;
-        border: 1.5px solid #5C4B43;
+        border: 1.5px solid #523B31;
         background: #FFFDF9;
-        color: #5C4B43;
+        color: #523B31;
         font: 800 12.5px/1 'Nunito', sans-serif;
-        box-shadow: 0 4px 12px rgba(92, 75, 67, 0.07);
+        box-shadow: 0 4px 12px rgba(82, 59, 49, 0.08);
         cursor: pointer;
         transition: background 0.15s ease, transform 0.12s ease;
       }
@@ -1245,9 +1398,9 @@
         gap: 5px;
         padding: 6px 11px;
         border-radius: 999px;
-        border: 1.5px solid rgba(92, 75, 67, 0.32);
+        border: 1.5px solid rgba(82, 59, 49, 0.32);
         background: rgba(255, 253, 249, 0.92);
-        color: #5C4B43;
+        color: #523B31;
         font: 700 12px/1 'Nunito', sans-serif;
       }
       .tm-boost-chip strong {
@@ -1255,7 +1408,6 @@
         font-weight: 800;
       }
 
-      /* Thanh chọn cây cảnh dưới đáy màn hình kiểu Happy Citizens (nổi ngay trên control-dock) */
       .tm-decor-bar {
         left: 50%;
         bottom: 84px;
@@ -1263,15 +1415,13 @@
         width: min(560px, calc(100vw - 24px));
         background: rgba(255, 253, 249, 0.96);
         backdrop-filter: blur(10px);
-        border: 1.5px solid #5C4B43;
+        border: 1.5px solid #523B31;
         border-radius: 20px;
         padding: 12px 14px;
-        box-shadow: 0 12px 30px rgba(92, 75, 67, 0.14);
-        color: #5C4B43;
+        box-shadow: 0 12px 30px rgba(82, 59, 49, 0.14);
+        color: #523B31;
       }
-      .tm-decor-bar[hidden] {
-        display: none;
-      }
+      .tm-decor-bar[hidden] { display: none; }
       .tm-decor-head {
         display: flex;
         align-items: center;
@@ -1279,30 +1429,20 @@
         gap: 8px;
         margin-bottom: 10px;
       }
-      .tm-decor-title {
-        margin: 0;
-        font-size: 13.5px;
-        font-weight: 800;
-      }
-      .tm-decor-sub {
-        font-size: 11.5px;
-        color: #8B776D;
-        font-weight: 600;
-      }
+      .tm-decor-title { margin: 0; font-size: 13.5px; font-weight: 800; }
+      .tm-decor-sub { font-size: 11.5px; color: #8B776D; font-weight: 600; }
       .tm-close-mini {
         width: 26px;
         height: 26px;
         border-radius: 50%;
-        border: 1.5px solid #5C4B43;
+        border: 1.5px solid #523B31;
         background: #FAF6F0;
-        color: #5C4B43;
+        color: #523B31;
         font-size: 12px;
         font-weight: 800;
         cursor: pointer;
       }
-      .tm-close-mini:hover {
-        background: #F3C6C6;
-      }
+      .tm-close-mini:hover { background: #F3C6C6; }
       .tm-tree-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1315,21 +1455,21 @@
         gap: 5px;
         padding: 9px 7px;
         border-radius: 14px;
-        border: 1.5px solid rgba(92, 75, 67, 0.22);
+        border: 1.5px solid rgba(82, 59, 49, 0.22);
         background: #FAF6F0;
-        color: #5C4B43;
+        color: #523B31;
         font: 700 12px/1.2 'Nunito', sans-serif;
         cursor: pointer;
         text-align: center;
         transition: all 0.14s ease;
       }
       .tm-tree-card:hover {
-        border-color: #5C4B43;
+        border-color: #523B31;
         background: #F3ECE2;
         transform: translateY(-2px);
       }
       .tm-tree-card.active {
-        border-color: #5C4B43;
+        border-color: #523B31;
         background: #EBF4E8;
         box-shadow: inset 0 0 0 1px #9DC095;
       }
@@ -1337,37 +1477,28 @@
         width: 36px;
         height: 36px;
         border-radius: 12px;
-        border: 1.5px solid rgba(92, 75, 67, 0.25);
+        border: 1.5px solid rgba(82, 59, 49, 0.25);
         display: grid;
         place-items: center;
         font-size: 19px;
       }
-      .tm-tree-state {
-        font-size: 10.5px;
-        font-weight: 800;
-        color: #8B776D;
-      }
-      .tm-tree-card.active .tm-tree-state {
-        color: #4A7444;
-      }
+      .tm-tree-state { font-size: 10.5px; font-weight: 800; color: #8B776D; }
+      .tm-tree-card.active .tm-tree-state { color: #4A7444; }
 
-      /* Thẻ thông tin & nâng cấp 4 Khu Tiện Ích */
       .tm-fac-card {
         right: 16px;
         top: 98px;
         width: min(336px, calc(100vw - 32px));
         background: rgba(255, 253, 249, 0.97);
         backdrop-filter: blur(10px);
-        border: 1.5px solid #5C4B43;
+        border: 1.5px solid #523B31;
         border-radius: 20px;
         padding: 16px 18px;
-        box-shadow: 0 12px 30px rgba(92, 75, 67, 0.14);
-        color: #5C4B43;
+        box-shadow: 0 12px 30px rgba(82, 59, 49, 0.14);
+        color: #523B31;
         user-select: text;
       }
-      .tm-fac-card[hidden] {
-        display: none;
-      }
+      .tm-fac-card[hidden] { display: none; }
       .tm-fac-head {
         display: flex;
         align-items: flex-start;
@@ -1375,47 +1506,23 @@
         gap: 10px;
         margin-bottom: 8px;
       }
-      .tm-fac-title {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 800;
-        line-height: 1.3;
-      }
-      .tm-fac-sub {
-        margin: 3px 0 0;
-        font-size: 12px;
-        color: #8B776D;
-      }
-      .tm-fac-desc {
-        margin: 0 0 11px;
-        font-size: 12.5px;
-        line-height: 1.5;
-        color: #6E5D54;
-      }
-      .tm-fac-pills {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 12px;
-      }
+      .tm-fac-title { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.3; }
+      .tm-fac-sub { margin: 3px 0 0; font-size: 12px; color: #8B776D; }
+      .tm-fac-desc { margin: 0 0 11px; font-size: 12.5px; line-height: 1.5; color: #6E5D54; }
+      .tm-fac-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
       .tm-pill {
         font-size: 11.5px;
         font-weight: 800;
         padding: 4px 9px;
         border-radius: 999px;
         background: #FAF6F0;
-        border: 1px solid rgba(92, 75, 67, 0.24);
+        border: 1px solid rgba(82, 59, 49, 0.24);
       }
       .tm-pill.sage { background: #EBF4E8; color: #4A7444; }
       .tm-pill.butter { background: #FAF0CE; }
       .tm-pill.peach { background: #FBEFEF; color: #9C5A5A; }
 
-      .tm-req-list {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        margin-bottom: 13px;
-      }
+      .tm-req-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
       .tm-req-row {
         display: flex;
         justify-content: space-between;
@@ -1423,40 +1530,30 @@
         padding: 7px 11px;
         border-radius: 12px;
         background: #FAF6F0;
-        border: 1px solid rgba(92, 75, 67, 0.2);
+        border: 1px solid rgba(82, 59, 49, 0.2);
         font-size: 12.5px;
         font-weight: 700;
       }
-      .tm-req-row.ok {
-        background: #EBF4E8;
-        border-color: #9DC095;
-      }
+      .tm-req-row.ok { background: #EBF4E8; border-color: #9DC095; }
       .tm-up-btn {
         width: 100%;
         padding: 10px 14px;
         border-radius: 13px;
-        border: 1.5px solid #5C4B43;
+        border: 1.5px solid #523B31;
         background: #9DC095;
-        color: #5C4B43;
+        color: #523B31;
         font: 800 13px/1.2 'Nunito', sans-serif;
         cursor: pointer;
         transition: background 0.15s ease, transform 0.12s ease;
       }
-      .tm-up-btn:hover:not(:disabled) {
-        background: #7FA777;
-        color: #FFFDF9;
-        transform: translateY(-1px);
-      }
+      .tm-up-btn:hover:not(:disabled) { background: #7FA777; color: #FFFDF9; transform: translateY(-1px); }
       .tm-up-btn:disabled {
         background: #EAE2D7;
         color: #8B776D;
-        border-color: rgba(92, 75, 67, 0.28);
+        border-color: rgba(82, 59, 49, 0.28);
         cursor: not-allowed;
       }
-      .tm-up-btn.is-max {
-        background: #EBF4E8;
-        color: #4A7444;
-      }
+      .tm-up-btn.is-max { background: #EBF4E8; color: #4A7444; }
 
       @media (max-width: 640px) {
         .tm-top-strip { top: 52px; right: 10px; }
@@ -1467,7 +1564,6 @@
     `;
     document.head.appendChild(style);
 
-    // 1. Nút nhỏ "Trang trí phố" + tổng % thưởng giá thuê
     const topStrip = document.createElement('div');
     topStrip.className = 'tm-hud tm-top-strip';
     topStrip.id = 'tmTopStrip';
@@ -1481,7 +1577,6 @@
     `;
     document.body.appendChild(topStrip);
 
-    // 2. Thanh chọn cây cảnh ở đáy màn hình
     const decorBar = document.createElement('section');
     decorBar.className = 'tm-hud tm-decor-bar';
     decorBar.id = 'tmDecorBar';
@@ -1489,7 +1584,6 @@
     decorBar.setAttribute('aria-label', 'Chọn cây trang trí vỉa hè');
     document.body.appendChild(decorBar);
 
-    // 3. Thẻ thông tin & nâng cấp tiện ích bên phải
     const facCard = document.createElement('aside');
     facCard.className = 'tm-hud tm-fac-card';
     facCard.id = 'tmFacilityCard';
@@ -1498,14 +1592,11 @@
 
     document.getElementById('btnToggleStreetDecor')?.addEventListener('click', () => toggleDecorBar());
 
-    // Phím Esc để đóng thẻ tiện ích hoặc thanh chọn cây
+    // Chỉ lắng nghe Esc để đóng thẻ phụ — tuyệt đối không chặn mũi tên, WASD hay phím thu phóng
     global.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (!facCard.hidden) {
-        closeFacilityCard();
-      } else if (!decorBar.hidden) {
-        toggleDecorBar(false);
-      }
+      if (!facCard.hidden) closeFacilityCard();
+      else if (!decorBar.hidden) toggleDecorBar(false);
     });
 
     renderDecorBar();
@@ -1515,8 +1606,7 @@
   function updateRentBoostChip() {
     const el = document.getElementById('tmRentBoostChip');
     if (!el) return;
-    const pct = getTotalRentBoostPct();
-    el.innerHTML = `Thuê nhà <strong>+${pct}%</strong>`;
+    el.innerHTML = `Thuê nhà <strong>+${getTotalRentBoostPct()}%</strong>`;
   }
 
   function toggleDecorBar(force) {
@@ -1615,7 +1705,7 @@
         </div>
         <p class="tm-fac-desc">${fac.desc}</p>
         <div class="tm-fac-pills">
-          <span class="tm-pill peach">🔒 Mở khóa tự động ở Thị trấn Lv.${fac.unlockLevel}</span>
+          <span class="tm-pill peach">⭐ Mở khóa tự động ở Thị trấn Lv.${fac.unlockLevel}</span>
           <span class="tm-pill sage">Cộng +${fac.rentBoostPct[0]}% → +${fac.rentBoostPct[2]}% giá thuê</span>
         </div>
         <div class="tm-req-list">
@@ -1765,7 +1855,6 @@
       ft.y -= 24 * dt;
     }
 
-    // Tự động phát hiện khi cấp độ thị trấn tăng -> sáng đèn & thông báo mở khóa tiện ích mới
     const curTownLv = getTownLevel();
     if (curTownLv !== lastKnownTownLevel) {
       const prevLv = lastKnownTownLevel;
@@ -1791,6 +1880,7 @@
     const waitReady = (tries = 0) => {
       const hooked = installCanvasHook();
       if (hooked && global.BuildingEngine) {
+        syncTimePreviewFromBuilding();
         bindFacilityPointerEvents();
         syncRentBoostToSystems();
         if (global.CozyBridge) {
